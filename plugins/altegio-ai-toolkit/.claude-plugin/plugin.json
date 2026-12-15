@@ -1,0 +1,22 @@
+{
+  "name": "altegio-ai-toolkit",
+  "description": "Altegio AI Toolkit for coding agents. Connects Developer Hub, your business data and portal search, and adds skills for setting up and building apps.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Altegio"
+  },
+  "homepage": "https://developer.alteg.io",
+  "icon": "./icon.png",
+  "privacyPolicyUrl": "https://alteg.io/en/info/privacy/",
+  "termsOfServiceUrl": "https://alteg.io/en/info/terms/",
+  "supportUrl": "https://github.com/altegio/agent-plugins/issues",
+  "repository": "https://github.com/altegio/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "altegio",
+    "mcp",
+    "apps",
+    "marketplace",
+    "booking"
+  ]
+}

@@ -1,0 +1,1 @@
+{"ok":true,"applied":false,"plan":{"operation":"v3_update_app","method":"PATCH","path":"/developers/1042/marketplace_apps/48213","body":{"webhook_url":"{{input.patch.webhook_url}}"},"warning":"Changes where every installed business is sent. Apply requires: UPDATE V3 APP 48213"}}

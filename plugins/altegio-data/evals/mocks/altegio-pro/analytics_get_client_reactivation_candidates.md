@@ -1,0 +1,1 @@
+{"total": 3, "clients": [{"id": 501, "name": "Carla Mendes", "last_visit": "2026-09-12", "visits": 8}, {"id": 502, "name": "Diego Souza", "last_visit": "2026-09-03", "visits": 3}, {"id": 503, "name": "Elisa Prado", "last_visit": "2026-08-21", "visits": 5}], "pagination": {"page": 1, "next_page": null}}

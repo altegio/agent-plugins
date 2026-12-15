@@ -1,0 +1,1 @@
+{"appointments": [{"id": 7101, "time": "14:00", "duration_minutes": 60, "status": "arrived", "team_member": {"id": 11, "name": "Ana Lima"}, "client": {"id": 501, "name": "Carla Mendes"}, "services": [{"title": "Haircut", "cost": 120}], "comment": ""}], "pagination": {"total": 1, "next_page": null}}

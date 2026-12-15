@@ -1,0 +1,20 @@
+{
+  "name": "altegio-data-readonly",
+  "description": "Altegio Data, read-only edition. Connects your business data without the right to change it, and adds skills for reports, finding clients, schedules and exports.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Altegio"
+  },
+  "homepage": "https://developer.alteg.io",
+  "repository": "https://github.com/altegio/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "altegio",
+    "mcp",
+    "reports",
+    "clients",
+    "schedule",
+    "export"
+  ],
+  "mcpServers": "./.mcp.json"
+}

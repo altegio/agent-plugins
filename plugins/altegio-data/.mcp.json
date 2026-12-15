@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "altegio-pro": {
+      "type": "http",
+      "url": "https://mcp.alteg.io/pro"
+    },
+    "altegio-knowledge": {
+      "type": "http",
+      "url": "https://mcp.alteg.io/knowledge"
+    }
+  }
+}

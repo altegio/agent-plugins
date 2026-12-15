@@ -1,0 +1,121 @@
+{
+  "tools": [
+    {
+      "name": "integrations_hub_create_developer_account",
+      "description": "Plan or create a developer account. Any partner token returned upstream is redacted from the tool response.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "apply"
+            ],
+            "description": "Use plan to preview without writing; use apply to send the mutation"
+          },
+          "account": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Developer account display title"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Developer or company description"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Maintainer contact name"
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 5,
+                "description": "Maintainer contact phone number"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                "description": "Maintainer contact email"
+              },
+              "website_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Developer or company website URL"
+              },
+              "legal_type": {
+                "default": "llc",
+                "description": "Legal entity type expected by Developer Cabinet",
+                "type": "string",
+                "enum": [
+                  "llc",
+                  "cjsc",
+                  "jsc",
+                  "ie",
+                  "np",
+                  "le"
+                ]
+              },
+              "partner_token": {
+                "description": "Existing partner token to bind; treated as a secret and redacted",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title",
+              "description",
+              "name",
+              "phone",
+              "email",
+              "website_url",
+              "legal_type"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "mode",
+          "account"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "integrations_hub_list_applications",
+      "description": "List applications in a developer account, including card configuration, permissions, system-user ID, short links, and moderation state. Secret fields are redacted.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "partner_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Positive integer identifier"
+          }
+        },
+        "required": [
+          "partner_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "integrations_hub_list_developer_accounts",
+      "description": "List developer accounts owned by the current Altegio user. Secret fields in partner-system metadata are redacted.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

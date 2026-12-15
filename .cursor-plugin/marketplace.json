@@ -1,0 +1,67 @@
+{
+  "name": "altegio",
+  "owner": {
+    "name": "Altegio"
+  },
+  "metadata": {
+    "description": "Altegio plugins for Cursor"
+  },
+  "plugins": [
+    {
+      "name": "altegio-ai-toolkit",
+      "source": "./plugins/altegio-ai-toolkit",
+      "description": "Altegio AI Toolkit for coding agents. Connects Developer Hub, your business data and portal search, and adds skills for setting up and building apps.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Altegio"
+      },
+      "license": "MIT",
+      "homepage": "https://developer.alteg.io",
+      "keywords": [
+        "altegio",
+        "mcp",
+        "apps",
+        "marketplace",
+        "booking"
+      ]
+    },
+    {
+      "name": "altegio-data-readonly",
+      "source": "./plugins/altegio-data-readonly",
+      "description": "Altegio Data, read-only edition. Connects your business data without the right to change it, and adds skills for reports, finding clients, schedules and exports.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Altegio"
+      },
+      "license": "MIT",
+      "homepage": "https://developer.alteg.io",
+      "keywords": [
+        "altegio",
+        "mcp",
+        "reports",
+        "clients",
+        "schedule",
+        "export"
+      ]
+    },
+    {
+      "name": "altegio-data",
+      "source": "./plugins/altegio-data",
+      "description": "Altegio Data. Connects your business data with the right to change it, and adds skills for reports, finding clients, schedules and exports.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Altegio"
+      },
+      "license": "MIT",
+      "homepage": "https://developer.alteg.io",
+      "keywords": [
+        "altegio",
+        "mcp",
+        "reports",
+        "clients",
+        "schedule",
+        "export"
+      ]
+    }
+  ]
+}

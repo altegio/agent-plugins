@@ -1,0 +1,114 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Weekly: a portal page that the skill links to can move between pull requests.
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLAUDE_CODE_VERSION: "2.1.332"
+  EVAL_MODEL: claude-sonnet-5-5
+  EVAL_JUDGE_MODEL: claude-sonnet-5-5
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install Claude Code
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Test the checker
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Check the repository
+        run: python3 scripts/check.py
+
+  # Skill evals call the Anthropic API. The job runs only when the repository
+  # variable RUN_SKILL_EVALS is "true"; otherwise it shows as skipped. The key
+  # is a secret of the "evals" environment, so a run waits for the reviewers of
+  # that environment and the key never reaches a change nobody has looked at.
+  evals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: check
+    if: >-
+      vars.RUN_SKILL_EVALS == 'true' &&
+      github.event_name != 'schedule' &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    environment: evals
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install Claude Code
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Run skill evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::RUN_SKILL_EVALS is true, but the evals environment has no ANTHROPIC_API_KEY secret"
+            exit 1
+          fi
+          suites=0
+          for plugin in plugins/*/; do
+            if [ -d "${plugin}evals" ]; then
+              suites=$((suites + 1))
+              claude plugin eval "$plugin" --trust-plugin --ablation none --no-publish \
+                --model "$EVAL_MODEL" --judge-model "$EVAL_JUDGE_MODEL" --concurrency 4 \
+                --threshold 1.0 --max-cost-usd 10 --json "eval-$(basename "$plugin").json" \
+                --allow-tools Write
+            fi
+          done
+          if [ "$suites" -eq 0 ]; then
+            echo "::error::No eval suites found under plugins/*/evals"
+            exit 1
+          fi
+      - name: Summarize the eval results
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          reports = sorted(glob.glob("eval-*.json"))
+          print("### Skill evals")
+          if not reports:
+              print("No eval report was written: the evals did not run.")
+          for path in reports:
+              result = json.load(open(path, encoding="utf-8"))
+              totals = result["aggregates"]
+              print(f"\n`{path}`: {totals['casesPassed']} of {totals['casesTotal']} cases passed\n")
+              print("| Case | Score |")
+              print("|---|---|")
+              for case in result["cases"]:
+                  print(f"| {case['name']} | {case['aggregates']['score']:.2f} |")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: eval-results
+          path: eval-*.json
+          if-no-files-found: ignore

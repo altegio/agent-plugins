@@ -1,0 +1,13 @@
+{
+  "until": "2026-12-16",
+  "why": "Portal pages waiting for publication with the public release.",
+  "urls": [
+    "https://developer.alteg.io/en/b2b-v3/personal-api-key",
+    "https://developer.alteg.io/en/b2b-v3/sign-in-with-altegio",
+    "https://developer.alteg.io/en/client-booking",
+    "https://developer.alteg.io/en/developers/marketplace-overview",
+    "https://developer.alteg.io/en/b2b-v3/installation-events",
+    "https://developer.alteg.io/en/b2b-v3/installation-events.md",
+    "https://developer.alteg.io/en/developers/legacy-versions"
+  ]
+}

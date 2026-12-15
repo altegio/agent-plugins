@@ -1,0 +1,32 @@
+{
+  "name": "altegio-data",
+  "description": "Altegio Data. Connects your business data with the right to change it, and adds skills for reports, finding clients, schedules and exports.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Altegio"
+  },
+  "homepage": "https://developer.alteg.io",
+  "repository": "https://github.com/altegio/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "altegio",
+    "mcp",
+    "reports",
+    "clients",
+    "schedule",
+    "export"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Altegio Data",
+    "shortDescription": "Your business data, with changes, and four skills for reports, clients, schedules and exports",
+    "developerName": "Altegio",
+    "category": "Productivity",
+    "capabilities": [],
+    "websiteURL": "https://developer.alteg.io",
+    "defaultPrompt": [
+      "Show tomorrow's appointments"
+    ]
+  }
+}

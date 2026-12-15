@@ -1,0 +1,1 @@
+{"location_id":999001,"period":{"date_from":"2026-11-23","date_to":"2026-11-29","days":7,"timezone":"America/Sao_Paulo"},"items":[],"totals":{"scheduled_hours":0,"booked_hours":0,"idle_hours":0,"occupancy_percent":null},"booked_hours_basis":"arrived_appointments"}

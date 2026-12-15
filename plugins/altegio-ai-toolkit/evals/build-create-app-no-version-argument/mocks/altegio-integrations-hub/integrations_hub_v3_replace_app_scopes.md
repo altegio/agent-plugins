@@ -1,0 +1,1 @@
+{"ok":true,"applied":false,"plan":{"operation":"v3_replace_app_scopes","method":"PUT","path":"/developers/1042/marketplace_apps/48213/scopes","warning":"Full replacement. Apply requires: REPLACE SCOPES FOR V3 APP 48213"},"current_scopes":[],"proposed_scopes":[],"removed":[],"added":[]}

@@ -1,0 +1,44 @@
+{
+  "name": "altegio",
+  "interface": {
+    "displayName": "Altegio"
+  },
+  "plugins": [
+    {
+      "name": "altegio-ai-toolkit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/altegio-ai-toolkit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "altegio-data-readonly",
+      "source": {
+        "source": "local",
+        "path": "./plugins/altegio-data-readonly"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "altegio-data",
+      "source": {
+        "source": "local",
+        "path": "./plugins/altegio-data"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
