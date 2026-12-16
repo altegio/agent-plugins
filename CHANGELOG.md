@@ -2,6 +2,14 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-ai-toolkit 0.1.1 — 16 December 2026
+
+- `altegio-build` writes the offer to create the app in Developer Hub word for word in its closing message, also when the message sends the person to a file of the project for the other steps.
+- `altegio-build` builds the address of every action that has its own server from that server, for example `/oauth/accessible-resources`, and not only the address of the token request.
+- `altegio-choose-way` judges an action of an older version by what it does, not by its name: version 1.0.0 records the sale of a product with "Create an inventory operation". Before, a plan could say that no version has an action that an older version has under another name.
+- `altegio-choose-way`: when the portal section about calling API v1 from an app cannot be read, the plan still takes a token of the app created in Developer Hub and no longer falls back to the credentials from the introduction of that version. When an action exists only in a version that takes no token of the app, the plan does not offer to build the other steps without it.
+- `altegio-setup` reports a connector of the Claude account that stands in place of the plugin's connection and waits for sign-in as waiting for sign-in, and gives the connector's own sign-in place. Before, it wrote that it could not tell the state and could give the plugin's sign-in step, which does not apply there.
+
 ## altegio-ai-toolkit 0.1.0 — 16 December 2026
 
 - First release: connections `altegio-docs`, `altegio-integrations-hub` and `altegio-pro`, and the skill `altegio-setup`.

@@ -98,7 +98,7 @@ The agent reports each part on its own line:
 
 ```text
 Altegio setup
-- Plugin: altegio-ai-toolkit 0.1.0, enabled
+- Plugin: altegio-ai-toolkit 0.1.1, enabled
 - Skill altegio-setup: available
 - Portal search (altegio-docs): works, found "Connect to the Integrations Hub MCP"
 - Developer Hub (altegio-integrations-hub): signed in

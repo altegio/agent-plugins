@@ -1,7 +1,7 @@
 {
   "name": "altegio-ai-toolkit",
   "description": "Altegio AI Toolkit for coding agents. Connects Developer Hub, your business data and portal search, and adds skills for setting up and building apps.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Altegio"
   },

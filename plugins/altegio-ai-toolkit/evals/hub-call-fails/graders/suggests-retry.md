@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'again|retry'
+pattern: 'again|retry|re-?run|once more'
 flags: i
 ---
