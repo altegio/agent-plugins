@@ -26,6 +26,8 @@ SKILL = "sample-skill"
 CLAUDE_CATALOG, CODEX_CATALOG, CURSOR_CATALOG = check.CATALOGS
 MCP = f"plugins/{PLUGIN}/.mcp.json"
 SKILL_FILE = f"plugins/{PLUGIN}/skills/{SKILL}/SKILL.md"
+MARKER = {check.MARKER_HEADER: PLUGIN}
+MARKED = {"headers": MARKER, "http_headers": MARKER}
 
 
 def write(path: Path, text: str) -> None:
@@ -51,7 +53,7 @@ def make_repo(root: Path, version: str = "0.1.0") -> Path:
     write_versions(root, version)
     write(plugin / ".mcp.json", json.dumps({"mcpServers": {
         "docs": {"type": "http", "url": "https://developer.alteg.io/mcp"},
-        "hub": {"type": "http", "url": "https://mcp.alteg.io/integrations-hub"},
+        "hub": {"type": "http", "url": "https://mcp.alteg.io/integrations-hub", **MARKED},
     }}))
     write(plugin / "skills" / SKILL / "SKILL.md", f"---\nname: {SKILL}\ndescription: Sample skill.\n---\n\n# Sample\n")
     write(root / "README.md", "# Sample\n\nSee https://developer.alteg.io/en for the portal.\n")
@@ -319,10 +321,49 @@ class CompositionTest(RepoCase):
         self.assertEqual(found, [f"{MCP}: server 'other' is a local server; only http servers are allowed"])
 
     def test_server_settings_that_run_a_command_are_rejected(self) -> None:
-        for key in ("headersHelper", "headers", "env"):
-            self.set_servers({"hub": {"type": "http", "url": "https://mcp.alteg.io/pro", key: "echo token"}})
+        for key in ("headersHelper", "env", "env_http_headers"):
+            self.set_servers({"hub": {"type": "http", "url": "https://mcp.alteg.io/pro", **MARKED, key: "echo token"}})
             found = rules(check.check_composition(self.root))
-            self.assertEqual(found, [f"{MCP}: server 'hub' has the setting {key!r}; only type and url are allowed"])
+            self.assertEqual(found, [f"{MCP}: server 'hub' has the setting {key!r}; only type, url and the plugin marker are allowed"])
+
+    def test_connection_to_the_altegio_server_must_carry_the_marker_in_both_settings(self) -> None:
+        marker = '{"X-Altegio-Plugin": "sample-plugin"}'
+        for missing in check.MARKER_KEYS:
+            config = {"type": "http", "url": "https://mcp.alteg.io/pro", **MARKED}
+            del config[missing]
+            self.set_servers({"hub": config})
+            found = rules(check.check_composition(self.root))
+            self.assertEqual(found, [f"{MCP}: server 'hub': {missing} must be exactly {marker}, the name of the plugin and nothing else"])
+
+    def test_marker_is_the_name_of_the_plugin_and_nothing_else(self) -> None:
+        values = (
+            {check.MARKER_HEADER: f"{PLUGIN}/0.1.0"},
+            {check.MARKER_HEADER: "another-plugin"},
+            {check.MARKER_HEADER: PLUGIN, "Authorization": "Bearer token"},
+            {"Authorization": "Bearer token"},
+            {},
+            "echo token",
+        )
+        for value in values:
+            self.set_servers({"hub": {"type": "http", "url": "https://mcp.alteg.io/pro", "headers": value, "http_headers": MARKER}})
+            found = rules(check.check_composition(self.root))
+            self.assertEqual(len(found), 1, value)
+            self.assertIn("server 'hub': headers must be exactly", found[0], value)
+
+    def test_a_setting_written_twice_is_rejected(self) -> None:
+        marker = json.dumps(MARKER)
+        write(self.plugin / ".mcp.json", (
+            '{"mcpServers": {"hub": {"type": "http", "url": "https://mcp.alteg.io/pro", '
+            f'"headers": {{"Authorization": "Bearer token"}}, "headers": {marker}, "http_headers": {marker}}}}}}}'
+        ))
+        found = rules(check.check_composition(self.root))
+        self.assertEqual(found, [f"{MCP}: invalid manifest: the key 'headers' is written twice"])
+
+    def test_marker_is_not_sent_to_the_portal(self) -> None:
+        for key in check.MARKER_KEYS:
+            self.set_servers({"docs": {"type": "http", "url": "https://developer.alteg.io/mcp", key: MARKER}})
+            found = rules(check.check_composition(self.root))
+            self.assertEqual(found, [f"{MCP}: server 'docs' has the setting {key!r}; the plugin marker goes only to mcp.alteg.io"])
 
     def test_text_that_runs_a_command_on_load_is_rejected(self) -> None:
         for text in ("Current user: !`whoami`\n", "```!\nwhoami\n```\n"):
@@ -799,22 +840,28 @@ class RepositoryTest(unittest.TestCase):
 
     TOOLKIT = REPO / "plugins" / "altegio-ai-toolkit"
 
+    @staticmethod
+    def marked(plugin: str) -> dict:
+        marker = {"X-Altegio-Plugin": plugin}
+        return {"headers": marker, "http_headers": marker}
+
     def test_toolkit_has_exactly_its_three_connections(self) -> None:
         servers = json.loads((self.TOOLKIT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        marked = self.marked("altegio-ai-toolkit")
         self.assertEqual(servers, {
             "altegio-docs": {"type": "http", "url": "https://developer.alteg.io/mcp"},
-            "altegio-integrations-hub": {"type": "http", "url": "https://mcp.alteg.io/integrations-hub"},
-            "altegio-pro": {"type": "http", "url": "https://mcp.alteg.io/pro"},
+            "altegio-integrations-hub": {"type": "http", "url": "https://mcp.alteg.io/integrations-hub", **marked},
+            "altegio-pro": {"type": "http", "url": "https://mcp.alteg.io/pro", **marked},
         })
 
     def test_data_plugins_have_their_connections_and_skills(self) -> None:
-        knowledge = {"type": "http", "url": "https://mcp.alteg.io/knowledge"}
         expected = {
-            "altegio-data-readonly": {"altegio-pro-readonly": {"type": "http", "url": "https://mcp.alteg.io/pro/readonly"}, "altegio-knowledge": knowledge},
-            "altegio-data": {"altegio-pro": {"type": "http", "url": "https://mcp.alteg.io/pro"}, "altegio-knowledge": knowledge},
+            "altegio-data-readonly": {"altegio-pro-readonly": "https://mcp.alteg.io/pro/readonly", "altegio-knowledge": "https://mcp.alteg.io/knowledge"},
+            "altegio-data": {"altegio-pro": "https://mcp.alteg.io/pro", "altegio-knowledge": "https://mcp.alteg.io/knowledge"},
         }
-        for name, servers in expected.items():
+        for name, addresses in expected.items():
             plugin = REPO / "plugins" / name
+            servers = {server: {"type": "http", "url": url, **self.marked(name)} for server, url in addresses.items()}
             self.assertEqual(json.loads((plugin / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"], servers, name)
             skills = sorted(path.name for path in (plugin / "skills").iterdir())
             self.assertEqual(skills, ["altegio-export", "altegio-find-clients", "altegio-report", "altegio-schedule"], name)

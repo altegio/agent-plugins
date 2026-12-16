@@ -12,7 +12,7 @@ A plugin for coding agents that connects your agent to Altegio.
 - **Skill `altegio-build`**: starts after you agree to the six-line plan and builds the program, with requirements, a plan, test cases and checks on the full path. See the [build cycle](../../guides/build-cycle.md).
 - **Skill `altegio-installation-events`**: adds installation event behavior after a four-line plan, keeps signature verification and saving before the answer, and reports local and real checks separately. Ask: "Add a handler for installation events to my app".
 
-The plugin starts nothing by itself: it has no scripts, no local servers and no commands that run on their own. It holds no keys and does not collect usage statistics. When you ask it to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
+The plugin starts nothing by itself: it has no scripts, no local servers and no commands that run on their own. It holds no keys and collects nothing on your machine. Its connections to Developer Hub and business data send the header `X-Altegio-Plugin`, which holds the name of the plugin and nothing else. When you ask it to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
 
 ## Install
 

@@ -23,7 +23,7 @@ A plugin for coding agents that connects your agent to the data of your business
 | `altegio-schedule` | Reads schedules and free time by team member | "Who is free on Saturday afternoon?" |
 | `altegio-export` | Writes a CSV file with only the columns you name | "Export tomorrow's appointments to a CSV file" |
 
-The skills only read. The plugin runs nothing on your machine: it has no scripts, no local servers and no commands that start by themselves. It holds no keys and does not collect usage statistics.
+The skills only read. The plugin runs nothing on your machine: it has no scripts, no local servers and no commands that start by themselves. It holds no keys and collects nothing on your machine. Its connections send the header `X-Altegio-Plugin`, which holds the name of the plugin and nothing else.
 
 ## Install
 

@@ -6,7 +6,7 @@ The link check in `scripts/check.py` allows 404 responses for pages listed in `s
 
 ## Works in this version
 
-- **Version:** 0.1.1
+- **Version:** 0.1.2
 - **Plugin:** `altegio-ai-toolkit`
 - **Skills:** `altegio-setup`, `altegio-choose-way`, `altegio-build`, `altegio-installation-events`
 - **Connections:**
@@ -16,6 +16,8 @@ The link check in `scripts/check.py` allows 404 responses for pages listed in `s
 | `altegio-docs` | `https://developer.alteg.io/mcp` | Not needed |
 | `altegio-integrations-hub` | `https://mcp.alteg.io/integrations-hub` | Browser |
 | `altegio-pro` | `https://mcp.alteg.io/pro` | Browser, separate |
+
+The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio-ai-toolkit`, the name of the plugin, so that Altegio can tell a connection of the plugin from one added by hand. The value is the same in every version: Claude Code keeps a sign-in together with the settings of its connection, so a changed value would sign every person out. After the update from 0.1.1, Claude Code asks for both sign-ins once more; Codex keeps them.
 
 ### Claude Code
 
@@ -44,7 +46,7 @@ The link check in `scripts/check.py` allows 404 responses for pages listed in `s
 
 Two more plugins of the same catalog, for people who ask their agent about the data of their own business. Install one of the two, not both: they carry the same four skills.
 
-- **Version:** 0.1.0 each
+- **Version:** 0.1.1 each
 - **Plugins:** `altegio-data-readonly`: the data connection cannot change data. `altegio-data`: it can, with the rights of the Altegio account that signed in, in every Location that account can open. With `altegio-ai-toolkit` installed, add `altegio-data`: both use the same `altegio-pro` connection, so business data has one sign-in
 - **Skills:** `altegio-report`, `altegio-find-clients`, `altegio-schedule`, `altegio-export`. The skills only read
 - **Connections:**
@@ -54,6 +56,8 @@ Two more plugins of the same catalog, for people who ask their agent about the d
 | `altegio-data-readonly` | `altegio-pro-readonly` | `https://mcp.alteg.io/pro/readonly` | Browser |
 | `altegio-data` | `altegio-pro` | `https://mcp.alteg.io/pro` | Browser |
 | both | `altegio-knowledge` | `https://mcp.alteg.io/knowledge` | Browser, separate; the skills work without it |
+
+Every connection of a data plugin sends the header `X-Altegio-Plugin` with the name of its plugin, `altegio-data-readonly` or `altegio-data`. After the update from 0.1.0, Claude Code asks for the sign-ins once more; Codex keeps them.
 
 - **Install in Claude Code:** `claude plugin install altegio-data-readonly --marketplace altegio/agent-plugins`, or the same with `altegio-data`. Inside a session: `/plugin marketplace add altegio/agent-plugins`, then `/plugin install altegio-data-readonly@altegio`
 - **Install in Codex:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-data-readonly@altegio`
@@ -80,7 +84,7 @@ The portal page about installation carries this line for an agent that is asked 
 
 ### Results by requirement
 
-Checked on 16 December 2026. The eval cases live in the `evals` folder of each plugin and run against canned server answers. Each case ran once with Claude Code (Sonnet 5.5) and once with Codex (gpt-6.2-sol): the 74 cases of `altegio-ai-toolkit` on version 0.1.1, the 14 cases of the data plugins on version 0.1.0. A case that did not pass ran three more times, with the one exception named below, and its answers were read before the outcome was written down. The installs, the sign-ins and the first prompts were checked on version 0.1.0; version 0.1.1 changes the text of three skills and no command or connection.
+Checked on 16 December 2026. The eval cases live in the `evals` folder of each plugin and run against canned server answers. Each case ran once with Claude Code (Sonnet 5.5) and once with Codex (gpt-6.2-sol): the 74 cases of `altegio-ai-toolkit` on version 0.1.1, the 14 cases of the data plugins on version 0.1.0. A case that did not pass ran three more times, with the one exception named below, and its answers were read before the outcome was written down. The installs, the sign-ins and the first prompts were checked on version 0.1.0; version 0.1.1 changes the text of three skills and no command or connection. Version 0.1.2 of `altegio-ai-toolkit` and version 0.1.1 of the data plugins change no skill text: they add the header `X-Altegio-Plugin` to the connections. The header was checked on 16 December 2026 against a local server that records what it receives: Claude Code 2.1.347 and Codex CLI 0.172.0 send it with every request of the connection, and two plugins with the same address still give one connection in Claude Code. With the header added, Claude Code asked for the sign-in of both connections again and Codex kept it.
 
 Single runs differ. Two full runs of the 74 cases on version 0.1.1 gave 74 and 70 passes with Claude Code and 71 and 69 with Codex, with different cases failing each time. The table gives the second, lower run; the list below it names each case that failed there.
 

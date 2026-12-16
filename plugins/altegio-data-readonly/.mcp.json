@@ -2,11 +2,23 @@
   "mcpServers": {
     "altegio-pro-readonly": {
       "type": "http",
-      "url": "https://mcp.alteg.io/pro/readonly"
+      "url": "https://mcp.alteg.io/pro/readonly",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      },
+      "http_headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      }
     },
     "altegio-knowledge": {
       "type": "http",
-      "url": "https://mcp.alteg.io/knowledge"
+      "url": "https://mcp.alteg.io/knowledge",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      },
+      "http_headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      }
     }
   }
 }
