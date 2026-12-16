@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -861,6 +862,18 @@ class RepositoryTest(unittest.TestCase):
         servers = json.loads((self.TOOLKIT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
         for name, config in servers.items():
             self.assertIn(f"| `{name}` | `{config['url']}` |", text)
+
+    def test_placeholder_graders_know_every_placeholder_of_the_template(self) -> None:
+        template = (self.TOOLKIT / "skills" / "altegio-build" / "templates" / "AGENTS.md").read_text(encoding="utf-8")
+        placeholders = re.findall(r'<[A-Za-z"][^>\n]*>', template)
+        self.assertTrue(placeholders)
+        graders = sorted((self.TOOLKIT / "evals").glob("*/graders/no-placeholder-left.md"))
+        self.assertTrue(graders)
+        for grader in graders:
+            found = re.search(r"^pattern: '(.*)'$", grader.read_text(encoding="utf-8"), re.M)
+            self.assertIsNotNone(found, grader)
+            for placeholder in placeholders:
+                self.assertRegex(placeholder, found.group(1), f"{grader.parent.parent.name}: {placeholder}")
 
     def test_the_offline_checks_pass(self) -> None:
         self.assertEqual(rules(check.run(REPO, offline=True)), [])
