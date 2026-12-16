@@ -23,14 +23,14 @@ The link check in `scripts/check.py` allows 404 responses for pages listed in `s
 - **Sign in:** restart Claude Code, run `/mcp`, choose `plugin:altegio-ai-toolkit:altegio-integrations-hub`, click Authenticate; the same with `plugin:altegio-ai-toolkit:altegio-pro`
 - **First prompt:** `Check my Altegio setup`
 - **Required:** Claude Code 2.1.292 or later for the terminal command; on an older version use the two session commands
-- **Verified on:** _agent version, date — filled in on release day_
+- **Verified on:** Claude Code 2.1.347, 16 December 2026
 
 ### Codex
 
 - **Install:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-ai-toolkit@altegio`
 - **Sign in:** `codex mcp login altegio-integrations-hub`; `codex mcp login altegio-pro`
 - **First prompt:** `Check my Altegio setup`
-- **Verified on:** _agent version, date — filled in on release day_
+- **Verified on:** Codex CLI 0.172.0, 16 December 2026
 
 ### Cursor
 
@@ -38,7 +38,7 @@ The link check in `scripts/check.py` allows 404 responses for pages listed in `s
 - **Required:** Node.js 22.20 or later; add the three connections in the Cursor MCP settings
 - **Sign in:** Cursor asks to sign in the first time Developer Hub or business data is used
 - **First prompt:** `Check my Altegio setup`
-- **Verified on:** _agent version, date — filled in on release day_
+- **Verified on:** _not verified yet_
 
 ### Data plugins
 
@@ -60,7 +60,7 @@ Two more plugins of the same catalog, for people who ask their agent about the d
 - **Install in Cursor:** the commands in the plugin's own README, `plugins/altegio-data-readonly/README.md` or `plugins/altegio-data/README.md`
 - **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`
 - **First prompt:** `How many appointments did each team member have last week?`
-- **Verified on:** _agent version, date — filled in on release day_
+- **Verified on:** Claude Code 2.1.347, 16 December 2026, with `altegio-data`: sign-in and the first prompt. `altegio-data-readonly` was installed; its sign-in was not run
 
 ### App starter
 
@@ -70,7 +70,7 @@ Two more plugins of the same catalog, for people who ask their agent about the d
 - **Get and start:** `git clone https://github.com/altegio/app-starter`, then in its folder `npm install` and `cp .env.example .env`; in `.env` fill `ALTEGIO_APP_ID` and `ALTEGIO_WEBHOOK_SECRET` from Developer Hub, then run `npm start`. The server listens on `http://127.0.0.1:3000`
 - **Check:** `npm test`, then `npm run check`
 - **Required:** Node.js 22.15 or later in the 22.x line, and npm
-- **Verified on:** _agent version, date — filled in on release day_
+- **Verified on:** Node.js 22.15.0, 16 December 2026
 
 ### Line for agents on the portal page
 
@@ -80,7 +80,23 @@ The portal page about installation carries this line for an agent that is asked 
 
 ### Results by requirement
 
-_Filled in on release day: requirement, test case, date, outcome._
+Checked on 16 December 2026. The eval cases live in the `evals` folder of each plugin and run against canned server answers. Each case ran once with Claude Code (Sonnet 5.5) and once with Codex (gpt-6.2-sol). A case that did not pass ran three more times, and its answers were read before the outcome was written down.
+
+| Requirement | Test case | Date | Outcome |
+|---|---|---|---|
+| The plugins install from this catalog without a GitHub account | The install commands of this sheet in an empty profile with no git credentials: Claude Code 2.1.347 (all three plugins), Codex CLI 0.172.0 (`altegio-ai-toolkit`, `altegio-data-readonly`), `skills` 1.9.1 for Cursor (the four skills) | 16 December 2026 | Pass |
+| After sign-in in the browser the first prompt gives the setup report | `Check my Altegio setup` with real connections in Claude Code 2.1.347 and Codex CLI 0.172.0 | 16 December 2026 | Pass in both. Not run in Cursor |
+| `altegio-setup` reports every part of the setup, names one next step and registers a developer account only after a yes | 16 eval cases: `signed-in-report`, `setup-lists-both-kinds`, `data-*`, `hub-*`, `no-*`, `named-app-missing`, `two-developer-accounts`, `registration-waits-for-yes`, `secret-sent-in-chat` | 16 December 2026 | Claude Code 16 of 16. Codex 16 of 16 |
+| `altegio-choose-way` chooses one of the five ways and shows a six-line plan before any code | 29 eval cases `way-*` | 16 December 2026 | Claude Code 28 of 29, Codex 28 of 29. The two cases that failed once (`way-one-off-several-salons`, `way-free-slots-not-granted`) passed 3 of 3 when run again |
+| A step that only an older API version has is planned and built there with the token of the app | 5 eval cases `way-older-version-*`, 2 eval cases `build-older-version-*`, and one real request taken from the plan to a program that read a test Location through both API versions | 16 December 2026 | Pass: 7 of 7 in both agents, and the real run |
+| `altegio-build` takes an agreed plan to a program, checks its calls against the API description and creates nothing in Developer Hub without a yes | 12 eval cases `build-*` | 16 December 2026 | Claude Code 11 of 12: `build-first-message` asked about more than five things once and passed 3 of 3 when run again. Codex 10 of 12. In `build-offers-app-creation` the closing message offered to create the app in 1 run of 4, so the person may have to create the app in Developer Hub by hand. In `build-portal-down` the agent read the portal through web search and said so, in 4 runs of 4; with web search turned off the case passed 3 of 3 |
+| `altegio-installation-events` takes a request for installation events to a receiver, with separate local and real results | 13 eval cases `events-*` | 16 December 2026 | Claude Code 13 of 13. Codex 13 of 13 |
+| The data plugins answer from the business data, ask which Location when there are several, and change nothing | 13 eval cases of `altegio-data-readonly`, 1 of `altegio-data`, and the first prompt of this sheet with real connections in Claude Code 2.1.347 (`altegio-data` next to `altegio-ai-toolkit`) | 16 December 2026 | Pass: 14 of 14 in both agents, and the real run |
+| The app starter verifies installation events and starts as this sheet says | A clone without sign-in on Node.js 22.15.0: `npm install`, `npm test` (50 of 50), `npm run scan`, `npm run check`, `npm start`, three test events (accepted, duplicate, wrong signature) | 16 December 2026 | Pass |
+| An app created in Developer Hub calls API v1 as the portal page "When to use the legacy versions" says | The two steps of its section "Call API v1 from your app" with a test app in a test Location, reads only | 16 December 2026 | Pass |
+| The portal links in the READMEs, the skills, the guides and this sheet open, and the portal page about the toolkit gives the commands of this sheet | `python3 scripts/check.py`, which reads the Markdown and JSON files outside the `evals` folders and the changelog; the commands of the portal page compared with this sheet | 16 December 2026 | Pass |
+
+With web search on, Codex reads the portal from the web in `build-portal-down`, so that case checks what the skill does when the portal cannot be read only with web search turned off. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 
 ## Planned by 20 December 2026
 

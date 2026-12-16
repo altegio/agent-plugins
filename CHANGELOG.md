@@ -2,7 +2,7 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
-## altegio-ai-toolkit 0.1.0 — unreleased
+## altegio-ai-toolkit 0.1.0 — 16 December 2026
 
 - First release: connections `altegio-docs`, `altegio-integrations-hub` and `altegio-pro`, and the skill `altegio-setup`.
 - Add `altegio-choose-way`: asks up to five questions, chooses one of five ways to build on Altegio and shows a plan of six lines before any code, including where the program runs and why. Line 6 says that a server is usually rented for a monthly fee and that moving the program there is a separate step. Reads action statuses from the newest Business Management API description through `altegio-docs`; checks events in the same API description, not on pages of older APIs, and names missing actions without substitutes. Way C is Team member OAuth; way D links to the Marketplace overview.
@@ -18,12 +18,12 @@ Each plugin release has one line per change. Versions follow the form 1.2.3.
 - `altegio-choose-way` puts the explanation of installation events into line 2 of the plan, right after the term.
 - Stopgap: until the API description drops the two availability actions, `altegio-choose-way` treats an action whose permission is granted to nobody as missing and does not send the person for that permission.
 
-## altegio-data-readonly 0.1.0 — unreleased
+## altegio-data-readonly 0.1.0 — 16 December 2026
 
 - First release: connections `altegio-pro-readonly` and `altegio-knowledge`, and the skills `altegio-report`, `altegio-find-clients`, `altegio-schedule` and `altegio-export`.
 - The skills never read the only open Location in place of a Location the person named: they say which Locations the connection can use. `altegio-export` puts no rows into the chat when it cannot save a file, unless the person says yes, and says that a file is on the person's machine only after it wrote one.
 
-## altegio-data 0.1.0 — unreleased
+## altegio-data 0.1.0 — 16 December 2026
 
 - First release: connections `altegio-pro` and `altegio-knowledge`, and the same four skills.
 - The skills never read the only open Location in place of a Location the person named: they say which Locations the connection can use. `altegio-export` puts no rows into the chat when it cannot save a file, unless the person says yes, and says that a file is on the person's machine only after it wrote one.
