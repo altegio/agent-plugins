@@ -2,6 +2,15 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-ai-toolkit 0.1.2 — 16 December 2026
+
+- The connections `altegio-integrations-hub` and `altegio-pro` send the header `X-Altegio-Plugin: altegio-ai-toolkit`, so that Altegio can tell a connection of the plugin from one added by hand. The header holds the name of the plugin and nothing else. The READMEs said that the plugin collects no usage statistics; they now say what the header is.
+- After this update Claude Code asks to sign in to Developer Hub and business data once more, because it keeps a sign-in together with the settings of its connection. Codex keeps the sign-in.
+
+## altegio-data-readonly 0.1.1 and altegio-data 0.1.1 — 16 December 2026
+
+- Every connection of the two plugins sends the header `X-Altegio-Plugin` with the name of its plugin. After this update Claude Code asks for the sign-ins once more; Codex keeps them.
+
 ## altegio-ai-toolkit 0.1.1 — 16 December 2026
 
 - `altegio-build` writes the offer to create the app in Developer Hub word for word in its closing message, also when the message sends the person to a file of the project for the other steps.

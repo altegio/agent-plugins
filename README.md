@@ -24,7 +24,7 @@ Altegio AI Toolkit gives your agent three connections to Altegio and four skills
 | Skill | `altegio-build` | Builds the program after you agree to the six-line plan, with requirements, a plan, test cases and checks on the full path. See the [build cycle](guides/build-cycle.md) | — |
 | Skill | `altegio-installation-events` | Makes your app know when a business installs, removes, freezes or pays for it: shows a four-line plan, then adds the handler or the receiver, runs the checks and writes the result into `docs/installation-events.md` | — |
 
-No plugin here contains keys, scripts or programs, and none collects usage statistics. What a plugin reads from Altegio and changes there goes through its connections. When you ask Altegio AI Toolkit to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
+No plugin here contains keys, scripts or programs, and none collects anything on your machine. A plugin tells Altegio one thing about itself: each of its connections to `mcp.alteg.io` sends the name of the plugin in the header `X-Altegio-Plugin`, so that Altegio can tell a connection of the plugin from one added by hand. The header holds the name of the plugin and nothing else. What a plugin reads from Altegio and changes there goes through its connections. When you ask Altegio AI Toolkit to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
 
 In Claude Code and Codex, you install, update, remove and sign in to the data plugins the same way as Altegio AI Toolkit: put their name in place of `altegio-ai-toolkit` in the commands and sign-in steps below, and their connection names in place of the toolkit's. Their connections and Cursor commands are in their own README.
 
@@ -135,6 +135,7 @@ Removing the plugin removes its skills and its connections. A connection you add
 | `claude plugin install ... --marketplace` is not recognized | Your Claude Code is older than 2.1.292. Update it, or use the two session commands from the Install section |
 | The agent does not know the skill and the connections are missing | The plugin is disabled. Run `claude plugin enable altegio-ai-toolkit@altegio` and restart Claude Code |
 | An update stopped halfway | Run the update command again |
+| After the update to `altegio-ai-toolkit` 0.1.2 or to a data plugin 0.1.1, Claude Code asks to sign in again to the plugin's connections that need a sign-in | This happens once. The update added the header `X-Altegio-Plugin` to these connections, and Claude Code keeps a sign-in together with the settings of its connection. Sign in again as in the Sign in section. Codex keeps the sign-in |
 | `npx skills` fails to start | It needs Node.js 22.20 or later |
 | A server message asks for a token | Do not paste a token into the chat. Sign in in the browser with the step from the Sign in section |
 | The agent does not list an app you created in Developer Hub | The server may not show that app yet. Open Developer Hub in Altegio to see it |

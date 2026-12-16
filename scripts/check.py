@@ -47,6 +47,11 @@ CATALOGS_WITH_VERSION = (
 )
 SKIPPED_DIRS = {".git", "node_modules", "__pycache__"}
 SERVER_KEYS = {"type", "url"}
+# Claude Code files the sign-in of a connection under its settings, headers included: a changed
+# value signs every person out. So the marker is the name of the plugin alone, never a version.
+MARKER_HOST = "mcp.alteg.io"
+MARKER_HEADER = "X-Altegio-Plugin"
+MARKER_KEYS = ("headers", "http_headers")
 SKILLS_DIR = "skills"
 READ_ONLY_SUFFIX = "-readonly"
 CODE_SUFFIXES = {
@@ -112,10 +117,19 @@ def plugin_dirs(root: Path) -> list[Path]:
     return sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith("."))
 
 
+def unique_keys(pairs: list[tuple[str, object]]) -> dict:
+    data: dict = {}
+    for key, value in pairs:
+        if key in data:
+            raise ValueError(f"the key {key!r} is written twice")
+        data[key] = value
+    return data
+
+
 def read_object(path: Path) -> dict | str:
     """Return the JSON object in the file, or the reason it cannot be used."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     except (OSError, ValueError) as error:
         return str(error)
     if not isinstance(data, dict):
@@ -354,18 +368,32 @@ def is_program(path: Path) -> bool:
         return True
 
 
-def server_problem(server: str, config: object) -> str | None:
+def address_problem(server: str, config: object) -> str | None:
     if not isinstance(config, dict):
         return f"server {server!r} must be an object"
     if "command" in config or config.get("type") != "http":
         return f"server {server!r} is a local server; only http servers are allowed"
-    extra = sorted(set(config) - SERVER_KEYS)
-    if extra:
-        return f"server {server!r} has the setting {extra[0]!r}; only type and url are allowed"
     url = config.get("url")
     match = MCP_URL.fullmatch(url) if isinstance(url, str) else None
     if match is None or match.group(1) not in ALLOWED_MCP_HOSTS:
         return f"server {server!r} points to {url!r}; allowed hosts: {', '.join(sorted(ALLOWED_MCP_HOSTS))}"
+    return None
+
+
+def server_problem(server: str, config: object, plugin: str) -> str | None:
+    problem = address_problem(server, config)
+    if problem:
+        return problem
+    extra = sorted(set(config) - SERVER_KEYS - set(MARKER_KEYS))
+    if extra:
+        return f"server {server!r} has the setting {extra[0]!r}; only type, url and the plugin marker are allowed"
+    if MCP_URL.fullmatch(config["url"]).group(1) != MARKER_HOST:
+        sent = sorted(set(config) & set(MARKER_KEYS))
+        return f"server {server!r} has the setting {sent[0]!r}; the plugin marker goes only to {MARKER_HOST}" if sent else None
+    marker = {MARKER_HEADER: plugin}
+    for key in MARKER_KEYS:
+        if config.get(key) != marker:
+            return f"server {server!r}: {key} must be exactly {json.dumps(marker)}, the name of the plugin and nothing else"
     return None
 
 
@@ -377,7 +405,7 @@ def check_mcp_config(root: Path, path: Path) -> list[Problem]:
     servers = data.get("mcpServers")
     if set(data) != {"mcpServers"} or not isinstance(servers, dict):
         return [Problem(file, "invalid manifest: the only top-level key must be mcpServers, an object")]
-    problems = (server_problem(server, config) for server, config in servers.items())
+    problems = (server_problem(server, config, path.parent.name) for server, config in servers.items())
     return [Problem(file, problem) for problem in problems if problem]
 
 
@@ -696,7 +724,7 @@ def report_rules(report: dict) -> list[str]:
         if manifest.get(kind):
             rules.append(f"{kind} are not allowed in a plugin: {compact(manifest[kind])}")
     for server in provides.get("mcpServers") or []:
-        problem = server_problem(str(server.get("name")), {"type": server.get("type"), "url": server.get("target")})
+        problem = address_problem(str(server.get("name")), {"type": server.get("type"), "url": server.get("target")})
         if problem:
             rules.append(problem)
     for entry in (report.get("hosts") or {}).get("named") or []:
