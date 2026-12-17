@@ -3,6 +3,15 @@
 Tool names are written without the prefix `analytics_get_`: `overview` is `analytics_get_overview`.
 Each block: **Use** is the default field, **In** and **Out** say what it counts, **Other** lists fields with the same word and another rule, **Say** is the line for the answer, **Ask** is the only case for a question. No **Ask** line means never ask.
 
+## Contents
+
+- Rules for every report
+- Money: Total revenue; Services revenue; Product revenue; Memberships and gift cards sold; Client-account top-ups; Average check; Money received; Revenue against the till; Appointments not paid in full; Discounts and write-offs; Margin and profit; Balances on memberships, gift cards, loyalty points and client accounts; Forecast
+- Appointments: All appointments; Appointments that took place, visits; No-shows; Cancelled appointments; Waiting and confirmed; Online bookings and sources; Upcoming appointments
+- Team: Occupancy; Scheduled hours; Booked hours; Idle time and lost revenue; Sales by team member; Team-member pay; Receptionists
+- Clients: Clients in the base; Active clients; New clients; Returning clients; Lost clients; Retention and coming back; What a client brought; Loyalty programme results
+- Services and products: Services sold; Consumables; Product units and cost; Stock and reorder; Group events
+
 ## Rules for every report
 
 - **Dates.** Services count by the start of the appointment. Products count by sale date. Top-ups and every "money received" number count by payment date.
