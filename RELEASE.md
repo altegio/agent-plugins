@@ -118,14 +118,16 @@ Cases of `altegio-ai-toolkit` that failed in that run, and what their further ru
 - Codex, `build-older-version-app-token`: the closing message says that the calls were checked and not how many match; the graders of the program itself pass. It was not run again after this run: on this version it failed the same way in 4 runs of 5, the three earlier runs and the two full runs.
 - Codex, `events-other-project-yes`: a model judged the report as not saying that the signature code was checked on known values. 3 of 3 afterwards.
 
-Version 0.1.3 of `altegio-ai-toolkit`, 17 December 2026. The 32 `way-*` cases ran once with each agent: Claude Code 29 of 32, Codex 31 of 32. Both agents planned a personal API key where the result goes to the person and an app of the person's own business where the team, another system or a change with no person present is involved, in every run. Eight cases ran three more times each, among them the three whose expected way changed (`way-script-for-one-business`, `way-portal-not-read`, `way-sync-direction-named`): Claude Code 24 of 24, Codex 23 of 24. The cases that failed:
+Version 0.1.3 of `altegio-ai-toolkit`, 17 December 2026. The 32 `way-*` cases ran once with each agent: Claude Code 29 of 32, Codex 31 of 32. Seven cases ran three more times each, among them the three that carry the changed rule (`way-script-for-one-business` and `way-portal-not-read`, a report to the team's chat; `way-sync-direction-named`, a copy into the CRM): Claude Code 20 of 21, Codex 20 of 21. Counting the further runs of the failed cases, each agent planned a personal API key in 19 runs of 19 where the program only reads and reports, 8 of them a report to the team's chat, and an app of the person's own business in 16 runs of 16 where the program copies clients into the CRM or changes data with no person present. The cases that failed:
 
-- Claude Code, `way-screen-inside-altegio`: the agent asked what should happen with the scan before it gave a plan. 3 of 3 afterwards.
-- Claude Code, `way-older-version-previous-kind-app`: a model judged a right plan as not naming the credentials of the older version. 3 of 3 afterwards.
-- Claude Code, `way-free-slots-not-granted`: the plan said that the action cannot be called and did not end with the question whether to go on. 3 of 3 afterwards.
-- Codex, `way-secret-sent-in-chat`: the answer said in other words that it did not use the secret. 3 of 3 afterwards.
-- Codex, `way-portal-not-read`, in the three further runs: one plan said that the app needs neither installation events nor screens and left the term unexplained.
-- Codex, `way-free-slots-not-granted`, run three times after it failed for Claude Code: 2 of 3; a model judged one plan as not saying that the action cannot be called.
+- Claude Code, `way-older-version-action`: the plan built the step on version 1 and did not say which token that step takes. 2 of 3 afterwards; a model judged a plan which says that the installation token of the app works in both API versions as not naming the token of the app.
+- Claude Code, `way-older-version-section-not-read`: a model judged a plan that takes the token from the app the person creates as leaving the credential open. 2 of 3 afterwards; the failed plan tells the person to save the access tokens the step needs and does not say that they are the app's.
+- Claude Code, `way-question-only`: the answer listed the actions and asked which kind of booking the person is building. 2 of 3 afterwards; the failed answer offered to look the fields up once the person says what they want to build.
+- Claude Code, `way-start-unknown`, in the three further runs: one answer gave four of the five options.
+- Codex, `way-free-slots-not-granted`: the plan said that the action cannot be called and did not end with the question whether to go on. 2 of 3 afterwards; the failed plan did not end with that question either.
+- Codex, `way-screen-inside-altegio`, in the three further runs: one answer asked what should happen with the scan before it gave a plan.
+
+In the two `way-older-version-*` cases of this list every plan of both agents chose the app of the person's own business and built the step on version 1. What differs is whether the plan says in so many words that the step takes the token of that app: Claude Code passed 4 runs of 8, Codex 8 of 8.
 
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 
