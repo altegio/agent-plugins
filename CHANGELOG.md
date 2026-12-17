@@ -2,6 +2,11 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-ai-toolkit 0.1.3 — 17 December 2026
+
+- `altegio-choose-way` plans a personal API key when the program only reads data and reports, and a set time or the person starts it: it sends a report or a notice to the person or to a chat they name, their team's chat included, or saves a file they keep. A program that feeds a system the business works in, such as the CRM or a shared sheet, a program that changes data in Altegio with no person present, and a program that Altegio or another system has to reach are planned as an app of the person's own business: created in Developer Hub, installed in their own Location, not published in the Marketplace, with no installation events. A script its author starts themselves follows the same rule. Before, every program that ran by itself for one business got a personal API key.
+- With this rule `altegio-choose-way/SKILL.md` grew from 27,888 to 29,702 characters; the size check holds it at the new number.
+
 ## altegio-data-readonly 0.2.1 and altegio-data 0.2.1 — 17 December 2026
 
 - `references/counting-rules.md` and `references/constructor-crosswalk.md` of `altegio-report` start with a list of their contents, so an agent that reads only the top of a file sees what is in it.
