@@ -854,6 +854,339 @@
           "location_id"
         ]
       }
+    },
+    {
+      "name": "analytics_get_appointments_breakdown",
+      "description": "Appointments of a period split either by source — online booking, the client app, a receptionist, the API — or by visit status: waiting, confirmed, arrived, no_show. Answers \"how many bookings came from the website\", \"what is our no-show rate\", \"is online booking growing\". Each slice carries a count and its share of the total. Deleted (cancelled) appointments are left out. There is no online-booking funnel anywhere in the product; this split by source is the closest thing to one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "description": "From locations_list.",
+            "minimum": 1
+          },
+          "group_by": {
+            "type": "string",
+            "enum": [
+              "source",
+              "visit_status"
+            ],
+            "description": "source — where the appointment came from (online booking, client app, receptionist, API); visit_status — waiting, confirmed, arrived or no_show."
+          },
+          "period": {
+            "description": "Period preset in the location’s timezone — use it for \"yesterday\", \"last month\" instead of computing dates.",
+            "type": "string",
+            "enum": [
+              "today",
+              "yesterday",
+              "this_week",
+              "last_week",
+              "this_month",
+              "last_month",
+              "last_30_days",
+              "this_quarter",
+              "last_quarter",
+              "this_year"
+            ]
+          },
+          "date_from": {
+            "description": "First day of the period, YYYY-MM-DD, inclusive. Give together with date_to; leave both out when using period.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_to": {
+            "description": "Last day of the period, YYYY-MM-DD, inclusive. At most 365 days after date_from.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "team_member_id": {
+            "description": "Report on one team member only. Use the team-member listing tool of this location to find the id.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "position_id": {
+            "description": "Report on every team member holding one position (for example every stylist). Call positions_list for the ids.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_by_user_id": {
+            "description": "Report only on appointments created by one location user, usually a receptionist.",
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "location_id",
+          "group_by"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_get_day_end_report",
+      "description": "Day-end report for one day or a short range: clients served, appointments, services and products sold, payments received per stream, memberships and gift cards sold, money taken per account (the cash-versus-card split), and discounts, loyalty points and gift cards written off. This is the report a receptionist closes the day with. Answers \"what did we take today\", \"how much cash is in the till\", \"how much did we discount\". Per-client detail is off by default because it is large; include_details=true adds it with ids and amounts only, never names or phone numbers. Needs the finance reporting right. Historical values are withheld when the source cannot prove its effective period, so silently clamped data is never labelled as the requested range.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "description": "From locations_list.",
+            "minimum": 1
+          },
+          "period": {
+            "description": "Period preset in the location’s timezone — use it for \"yesterday\", \"last month\" instead of computing dates.",
+            "type": "string",
+            "enum": [
+              "today",
+              "yesterday",
+              "this_week",
+              "last_week",
+              "this_month",
+              "last_month",
+              "last_30_days",
+              "this_quarter",
+              "last_quarter",
+              "this_year"
+            ]
+          },
+          "date_from": {
+            "description": "First day of the period, YYYY-MM-DD, inclusive. Give together with date_to; leave both out when using period.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_to": {
+            "description": "Last day of the period, YYYY-MM-DD, inclusive. At most 365 days after date_from.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "team_member_id": {
+            "description": "Restrict the report to one team member.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "include_details": {
+            "description": "Add the per-client, per-team-member item detail. Large result; ids and amounts only.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "location_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_get_revenue_leakage",
+      "description": "Identify revenue reductions and opportunity risk without combining unlike concepts. Reports no-show and cancelled appointments, completed visits not marked paid, service list-price reductions, and scheduled-but-unbooked capacity. Actual reductions stay separate from estimated opportunity; every category carries its own formula, denominator, source coverage and quality flag. Use analytics_get_appointments_breakdown for simple outcome shares and analytics_get_capacity_heatmap for detailed time buckets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "description": "From locations_list.",
+            "minimum": 1
+          },
+          "period": {
+            "description": "Period preset in the location’s timezone — use it for \"yesterday\", \"last month\" instead of computing dates.",
+            "type": "string",
+            "enum": [
+              "today",
+              "yesterday",
+              "this_week",
+              "last_week",
+              "this_month",
+              "last_month",
+              "last_30_days",
+              "this_quarter",
+              "last_quarter",
+              "this_year"
+            ]
+          },
+          "date_from": {
+            "description": "First day of the period, YYYY-MM-DD, inclusive. Give together with date_to; leave both out when using period.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_to": {
+            "description": "Last day of the period, YYYY-MM-DD, inclusive. At most 365 days after date_from.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "team_member_ids": {
+            "description": "Restrict appointment and capacity signals to these team members.",
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "service_ids": {
+            "description": "Keep appointments containing at least one of these services.",
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "service_category_ids": {
+            "description": "Keep appointments containing a service in one of these categories.",
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "visit_statuses": {
+            "description": "Restrict the analysis to these canonical appointment statuses. Leave out to report every leakage category.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "waiting",
+                "confirmed",
+                "arrived",
+                "no_show",
+                "cancelled"
+              ]
+            }
+          },
+          "include_capacity_opportunity": {
+            "description": "Include scheduled-but-unbooked capacity and its optional low-confidence opportunity estimate. Defaults to true.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "location_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_get_client_cash_receipts",
+      "description": "Monthly net posted cash receipts by service payments, product sales, client-account top-ups, miscellaneous income, memberships, gift cards and penalties, for up to 12 complete local calendar months. Reconciles every month against the authenticated finance report income total. A client-account top-up is counted when received; spending that balance later is not counted again. Custom income categories remain unclassified, and disabled historical custom categories can be omitted by the source. Gross receipts and refund totals are unavailable. This is cash basis, separate from the delivered service value of analytics_get_service_mix_trend; for ranked paying clients use analytics_get_client_payer_cohorts. Requires the location finance annual-report right; account restrictions apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "description": "From locations_list.",
+            "minimum": 1
+          },
+          "date_from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First day of the first local calendar month, YYYY-MM-DD."
+          },
+          "date_to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last day of the final local calendar month, YYYY-MM-DD. At most 12 complete months after date_from."
+          }
+        },
+        "required": [
+          "location_id",
+          "date_from",
+          "date_to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_get_team_member_sales",
+      "description": "Sales by team member: total revenue, service and product revenue and quantities, discounts and loyalty write-offs, client-account payments, upcoming-appointment revenue, worked hours, revenue per worked hour and share of location revenue. Legacy rows are matched to a current team-member id only when name and position identify exactly one member; stale or ambiguous identities return a null id and explicit status. Supports the source report’s filters for positions, services, service categories, products and product categories. Read from a temporary report source; it never creates a saved report. Needs the Sales by team members report permission.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "description": "From locations_list.",
+            "minimum": 1
+          },
+          "period": {
+            "description": "Period preset in the location’s timezone — use it for \"yesterday\", \"last month\" instead of computing dates.",
+            "type": "string",
+            "enum": [
+              "today",
+              "yesterday",
+              "this_week",
+              "last_week",
+              "this_month",
+              "last_month",
+              "last_30_days",
+              "this_quarter",
+              "last_quarter",
+              "this_year"
+            ]
+          },
+          "date_from": {
+            "description": "First day of the period, YYYY-MM-DD, inclusive. Give together with date_to; leave both out when using period.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "date_to": {
+            "description": "Last day of the period, YYYY-MM-DD, inclusive. At most 365 days after date_from.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "position_ids": {
+            "description": "Restrict to these positions.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "service_ids": {
+            "description": "Include sales of these services only.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "service_category_ids": {
+            "description": "Include sales in these service categories only.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "product_ids": {
+            "description": "Include sales of these products only.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "product_category_ids": {
+            "description": "Include sales in these product categories only.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "required": [
+          "location_id"
+        ],
+        "additionalProperties": false
+      }
     }
   ]
 }
