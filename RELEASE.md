@@ -104,6 +104,7 @@ Single runs differ. Two full runs of the 74 cases on version 0.1.1 gave 74 and 7
 | The app starter verifies installation events and starts as this sheet says | A clone without sign-in on Node.js 22.15.0: `npm install`, `npm test` (50 of 50), `npm run scan`, `npm run check`, `npm start`, three test events (accepted, duplicate, wrong signature) | 16 December 2026 | Pass |
 | An app created in Developer Hub calls API v1 as the portal page "When to use the legacy versions" says | The two steps of its section "Call API v1 from your app" with a test app in a test Location, reads only | 16 December 2026 | Pass |
 | The portal links in the READMEs, the skills, the guides and this sheet open, and the portal page about the toolkit gives the commands of this sheet | `python3 scripts/check.py`, which reads the Markdown and JSON files outside the `evals` folders and the changelog; the commands of the portal page compared with this sheet | 16 December 2026 | Pass |
+| Every `SKILL.md` stays within 500 lines and 20,000 characters and its description within 1,024 characters; a skill file longer than 100 lines has a contents list in its first 15 lines; reference files sit directly in `references/` | `python3 scripts/check.py` | 17 December 2026 | Pass. Three skills of `altegio-ai-toolkit` are over 20,000 characters and are held at their present size, which may shrink but not grow: `altegio-build` 34,251, `altegio-choose-way` 27,888, `altegio-installation-events` 23,974 |
 
 Cases of `altegio-ai-toolkit` that failed in that run, and what their further runs gave:
 

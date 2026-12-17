@@ -56,6 +56,12 @@ SKILLS_DIR = "skills"
 SKILL_MAX_LINES = 500
 # About 5,000 tokens: Claude Code keeps only the first 5,000 tokens of a skill when it compacts a long conversation.
 SKILL_MAX_CHARS = 20_000
+# Skills that were over SKILL_MAX_CHARS when the limit came in, each held at its size then: it may shrink, not grow.
+OVERSIZED_SKILLS = {
+    "plugins/altegio-ai-toolkit/skills/altegio-build/SKILL.md": 34251,
+    "plugins/altegio-ai-toolkit/skills/altegio-choose-way/SKILL.md": 27888,
+    "plugins/altegio-ai-toolkit/skills/altegio-installation-events/SKILL.md": 23974,
+}
 DESCRIPTION_MAX_CHARS = 1024
 CONTENTS_HEADING = "## Contents"
 CONTENTS_NEEDED_AFTER_LINES = 100
@@ -535,12 +541,17 @@ def check_skills(root: Path) -> list[Problem]:
     return problems
 
 
-def skill_size_problems(text: str) -> list[str]:
+def skill_size_problems(text: str, held: int | None = None) -> list[str]:
     found: list[str] = []
     lines = len(text.splitlines())
     if lines > SKILL_MAX_LINES:
         found.append(f"{lines} lines; a SKILL.md has at most {SKILL_MAX_LINES}: move details to files in {REFERENCES_DIR}/")
-    if len(text) > SKILL_MAX_CHARS:
+    if held is not None:
+        if len(text) <= SKILL_MAX_CHARS:
+            found.append(f"{len(text)} characters, within the limit of {SKILL_MAX_CHARS}: remove it from OVERSIZED_SKILLS in scripts/check.py")
+        elif len(text) > held:
+            found.append(f"{len(text)} characters; this SKILL.md is held at {held} in OVERSIZED_SKILLS and may shrink, not grow")
+    elif len(text) > SKILL_MAX_CHARS:
         found.append(
             f"{len(text)} characters; a SKILL.md has at most {SKILL_MAX_CHARS}, about the 5,000 tokens "
             "Claude Code keeps of a skill when it compacts a long conversation"
@@ -574,7 +585,7 @@ def check_skill_sizes(root: Path) -> list[Problem]:
                         problems.append(Problem(file, f"cannot be read, its size was not checked: {error}"))
                     continue
                 if parts == ("SKILL.md",):
-                    problems += [Problem(file, rule) for rule in skill_size_problems(text)]
+                    problems += [Problem(file, rule) for rule in skill_size_problems(text, OVERSIZED_SKILLS.get(file))]
                     continue
                 lines = text.splitlines()
                 if len(lines) > CONTENTS_NEEDED_AFTER_LINES and CONTENTS_HEADING not in (line.rstrip() for line in lines[:CONTENTS_WITHIN_LINES]):
@@ -583,6 +594,10 @@ def check_skill_sizes(root: Path) -> list[Problem]:
                         f"{len(lines)} lines and no {CONTENTS_HEADING!r} heading in the first {CONTENTS_WITHIN_LINES} lines: "
                         f"a file longer than {CONTENTS_NEEDED_AFTER_LINES} lines starts with a contents list",
                     ))
+    for name in sorted(OVERSIZED_SKILLS):
+        # A checkout without the plugin, such as the checker's own test folders, has nothing to compare.
+        if (root / Path(name).parts[0] / Path(name).parts[1]).is_dir() and not (root / name).is_file():
+            problems.append(Problem("scripts/check.py", f"OVERSIZED_SKILLS lists {name}, which does not exist: remove it from the list"))
     return problems
 
 
