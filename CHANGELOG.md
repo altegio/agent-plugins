@@ -10,7 +10,7 @@ Each plugin release has one line per change. Versions follow the form 1.2.3.
 ## altegio-data-readonly 0.2.2 and altegio-data 0.2.2 — 17 December 2026
 
 - `references/constructor-crosswalk.md` of `altegio-report` adds the report-builder numbers that read right and count something else, found by comparing the report builder with a direct count on live data: membership usage is units written off, not uses; stock movements of sales hold memberships and gift cards; receipt movements are lines, not documents; the count of cash operations needs cancelled operations and transfers left out; lost clients follow another rule than Altegio Pro; an empty payment method mixes the Location's own methods with payments that have none.
-- The same file now says that a top of services depends on the measure, that arrived appointments without a visit are walk-ins, that memberships and gift cards by sale date include those sold in another Location of the chain and are priced after discounts, which balances by service land under an empty title, what group-event fill is counted over, and that account titles can hold personal data.
+- The same file now says that a top of services depends on the measure, that arrived appointments without a visit are walk-ins, that `memberships_and_gift_cards` by sale date, unless the Location of the sale is pinned, includes those sold in another Location of the chain, and that its sale price is after discounts, which balances by service land under an empty title, what group-event fill is counted over, and that account titles can hold personal data.
 
 ## altegio-data-readonly 0.2.1 and altegio-data 0.2.1 — 17 December 2026
 
