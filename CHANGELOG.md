@@ -7,6 +7,11 @@ Each plugin release has one line per change. Versions follow the form 1.2.3.
 - `altegio-choose-way` plans a personal API key when the program only reads data and reports, and a set time or the person starts it: it sends a report or a notice to the person or to a chat they name, their team's chat included, or saves a file they keep. A program that feeds a system the business works in, such as the CRM or a shared sheet, a program that changes data in Altegio with no person present, and a program that Altegio or another system has to reach are planned as an app of the person's own business: created in Developer Hub, installed in their own Location, not published in the Marketplace, with no installation events. A script its author starts themselves follows the same rule. Before, every program that ran by itself for one business got a personal API key.
 - With this rule `altegio-choose-way/SKILL.md` grew from 27,888 to 29,702 characters; the size check holds it at the new number.
 
+## altegio-data-readonly 0.2.2 and altegio-data 0.2.2 — 17 December 2026
+
+- `references/constructor-crosswalk.md` of `altegio-report` adds the report-builder numbers that read right and count something else, found by comparing the report builder with a direct count on live data: membership usage is units written off, not uses; stock movements of sales hold memberships and gift cards; receipt movements are lines, not documents; the count of cash operations needs cancelled operations and transfers left out; lost clients follow another rule than Altegio Pro; an empty payment method mixes the Location's own methods with payments that have none.
+- The same file now says that a top of services depends on the measure, that arrived appointments without a visit are walk-ins, that memberships and gift cards by sale date include those sold in another Location of the chain and are priced after discounts, which balances by service land under an empty title, what group-event fill is counted over, and that account titles can hold personal data.
+
 ## altegio-data-readonly 0.2.1 and altegio-data 0.2.1 — 17 December 2026
 
 - `references/counting-rules.md` and `references/constructor-crosswalk.md` of `altegio-report` start with a list of their contents, so an agent that reads only the top of a file sees what is in it.

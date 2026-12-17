@@ -29,7 +29,7 @@
       "name": "altegio-data-readonly",
       "source": "./plugins/altegio-data-readonly",
       "description": "Altegio Data, read-only edition. Connects your business data without the right to change it, and adds skills for reports, finding clients, schedules and exports.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": {
         "name": "Altegio"
       },
@@ -48,7 +48,7 @@
       "name": "altegio-data",
       "source": "./plugins/altegio-data",
       "description": "Altegio Data. Connects your business data with the right to change it, and adds skills for reports, finding clients, schedules and exports.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": {
         "name": "Altegio"
       },
