@@ -542,6 +542,31 @@ def check_skills(root: Path) -> list[Problem]:
     return problems
 
 
+def description_length(text: str) -> int:
+    """Characters of the description as written. Every line break inside it counts, so a block is never measured short."""
+    lines = [line.rstrip() for line in text.lstrip("\ufeff").splitlines()]
+    if not lines or lines[0] != "---":
+        return 0
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        return 0
+    parts: list[str] | None = None
+    for line in lines[1:end]:
+        if parts is not None:
+            if line and not line.startswith((" ", "\t")):
+                break
+            parts.append(line.strip())
+        elif line.startswith("description:"):
+            value = line.split(":", 1)[1].strip()
+            parts = [] if value in BLOCK_MARKERS else [unquote(value)]
+    if not parts:
+        return 0
+    while parts and not parts[-1]:
+        parts.pop()
+    return len("\n".join(parts))
+
+
 def skill_size_problems(text: str, held: int | None = None) -> list[str]:
     found: list[str] = []
     lines = len(text.splitlines())
@@ -557,9 +582,9 @@ def skill_size_problems(text: str, held: int | None = None) -> list[str]:
             f"{len(text)} characters; a SKILL.md has at most {SKILL_MAX_CHARS}, about the 5,000 tokens "
             "Claude Code keeps of a skill when it compacts a long conversation"
         )
-    description = (front_matter(text) or {}).get("description", "")
-    if len(description) > DESCRIPTION_MAX_CHARS:
-        found.append(f"description has {len(description)} characters; at most {DESCRIPTION_MAX_CHARS}")
+    length = description_length(text)
+    if length > DESCRIPTION_MAX_CHARS:
+        found.append(f"description has {length} characters; at most {DESCRIPTION_MAX_CHARS}")
     return found
 
 

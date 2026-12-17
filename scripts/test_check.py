@@ -511,6 +511,12 @@ class SkillSizeTest(RepoCase):
             f"{SKILL_FILE}: description has 1031 characters; at most 1024",
         ])
 
+    def test_blank_line_inside_a_block_description_counts(self) -> None:
+        self.skill(description="|-\n  " + "a" * 512 + "\n\n  " + "b" * 511)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: description has 1025 characters; at most 1024",
+        ])
+
     def test_long_reference_with_contents_near_the_top_passes(self) -> None:
         top = "# Rules\n\n" + "Intro.\n" * 12 + "## Contents\n\n- Money\n"
         self.reference(top + "x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
