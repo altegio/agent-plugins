@@ -53,6 +53,14 @@ MARKER_HOST = "mcp.alteg.io"
 MARKER_HEADER = "X-Altegio-Plugin"
 MARKER_KEYS = ("headers", "http_headers")
 SKILLS_DIR = "skills"
+SKILL_MAX_LINES = 500
+# About 5,000 tokens: Claude Code keeps only the first 5,000 tokens of a skill when it compacts a long conversation.
+SKILL_MAX_CHARS = 20_000
+DESCRIPTION_MAX_CHARS = 1024
+CONTENTS_HEADING = "## Contents"
+CONTENTS_NEEDED_AFTER_LINES = 100
+CONTENTS_WITHIN_LINES = 15
+REFERENCES_DIR = "references"
 READ_ONLY_SUFFIX = "-readonly"
 CODE_SUFFIXES = {
     ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl",
@@ -527,6 +535,57 @@ def check_skills(root: Path) -> list[Problem]:
     return problems
 
 
+def skill_size_problems(text: str) -> list[str]:
+    found: list[str] = []
+    lines = len(text.splitlines())
+    if lines > SKILL_MAX_LINES:
+        found.append(f"{lines} lines; a SKILL.md has at most {SKILL_MAX_LINES}: move details to files in {REFERENCES_DIR}/")
+    if len(text) > SKILL_MAX_CHARS:
+        found.append(
+            f"{len(text)} characters; a SKILL.md has at most {SKILL_MAX_CHARS}, about the 5,000 tokens "
+            "Claude Code keeps of a skill when it compacts a long conversation"
+        )
+    description = (front_matter(text) or {}).get("description", "")
+    if len(description) > DESCRIPTION_MAX_CHARS:
+        found.append(f"description has {len(description)} characters; at most {DESCRIPTION_MAX_CHARS}")
+    return found
+
+
+def check_skill_sizes(root: Path) -> list[Problem]:
+    """Skills stay small enough to load whole, and long reference files say what is in them at the top."""
+    problems: list[Problem] = []
+    for plugin in plugin_dirs(root):
+        skills = plugin / SKILLS_DIR
+        if not skills.is_dir():
+            continue
+        for skill in sorted(p for p in skills.iterdir() if p.is_dir()):
+            for path in sorted(p for p in skill.rglob("*") if p.is_file()):
+                parts = path.relative_to(skill).parts
+                file = rel(root, path)
+                if parts[0] == REFERENCES_DIR and len(parts) > 2:
+                    problems.append(Problem(file, f"a reference file sits directly in {REFERENCES_DIR}/ of its skill, not in a folder inside it"))
+                if path.suffix.lower() != ".md":
+                    continue
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except (OSError, ValueError) as error:
+                    # check_skills reports a SKILL.md that cannot be read.
+                    if parts != ("SKILL.md",):
+                        problems.append(Problem(file, f"cannot be read, its size was not checked: {error}"))
+                    continue
+                if parts == ("SKILL.md",):
+                    problems += [Problem(file, rule) for rule in skill_size_problems(text)]
+                    continue
+                lines = text.splitlines()
+                if len(lines) > CONTENTS_NEEDED_AFTER_LINES and CONTENTS_HEADING not in (line.rstrip() for line in lines[:CONTENTS_WITHIN_LINES]):
+                    problems.append(Problem(
+                        file,
+                        f"{len(lines)} lines and no {CONTENTS_HEADING!r} heading in the first {CONTENTS_WITHIN_LINES} lines: "
+                        f"a file longer than {CONTENTS_NEEDED_AFTER_LINES} lines starts with a contents list",
+                    ))
+    return problems
+
+
 def skill_files(plugin: Path) -> dict[str, bytes]:
     skills = plugin / SKILLS_DIR
     return {path.relative_to(skills).as_posix(): path.read_bytes() for path in sorted(skills.rglob("*")) if path.is_file()}
@@ -771,6 +830,7 @@ def run(root: Path, offline: bool = False, notes: list[str] | None = None) -> li
         ("secrets", check_secrets),
         ("composition", check_composition),
         ("skills", check_skills),
+        ("skill sizes", check_skill_sizes),
         ("editions", check_editions),
         ("repository links", check_repo_links),
     ]

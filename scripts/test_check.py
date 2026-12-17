@@ -469,6 +469,82 @@ class SkillTest(RepoCase):
         self.assertTrue(found[0].startswith(f"{SKILL_FILE}: cannot be read"), found)
 
 
+class SkillSizeTest(RepoCase):
+    REFERENCE = f"plugins/{PLUGIN}/skills/{SKILL}/references/rules.md"
+
+    def skill(self, body: str = "", description: str = "Sample skill.") -> None:
+        self.set_skill(f"---\nname: {SKILL}\ndescription: {description}\n---\n{body}")
+
+    def reference(self, text: str, name: str = "references/rules.md") -> None:
+        write(self.plugin / "skills" / SKILL / name, text)
+
+    def test_skill_at_the_line_limit_passes(self) -> None:
+        self.skill("x\n" * (check.SKILL_MAX_LINES - 4))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_skill_over_the_line_limit_is_named(self) -> None:
+        self.skill("x\n" * (check.SKILL_MAX_LINES - 3))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: 501 lines; a SKILL.md has at most 500: move details to files in references/",
+        ])
+
+    def test_skill_at_the_character_limit_passes(self) -> None:
+        head = f"---\nname: {SKILL}\ndescription: Sample skill.\n---\n"
+        self.skill("x" * (check.SKILL_MAX_CHARS - len(head)))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_skill_over_the_character_limit_is_named(self) -> None:
+        head = f"---\nname: {SKILL}\ndescription: Sample skill.\n---\n"
+        self.skill("é" * (check.SKILL_MAX_CHARS - len(head) + 1))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: 20001 characters; a SKILL.md has at most 20000, about the 5,000 tokens "
+            "Claude Code keeps of a skill when it compacts a long conversation",
+        ])
+
+    def test_description_at_the_limit_passes(self) -> None:
+        self.skill(description="d" * check.DESCRIPTION_MAX_CHARS)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_description_over_the_limit_is_named(self) -> None:
+        self.skill(description=">\n  " + "d" * 1000 + "\n  " + "d" * 30)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: description has 1031 characters; at most 1024",
+        ])
+
+    def test_long_reference_with_contents_near_the_top_passes(self) -> None:
+        top = "# Rules\n\n" + "Intro.\n" * 12 + "## Contents\n\n- Money\n"
+        self.reference(top + "x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_short_reference_needs_no_contents(self) -> None:
+        self.reference("x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_long_reference_without_contents_near_the_top_is_named(self) -> None:
+        top = "# Rules\n\n" + "Intro.\n" * 13 + "## Contents\n\n- Money\n"
+        self.reference(top + "x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{self.REFERENCE}: 118 lines and no '## Contents' heading in the first 15 lines: "
+            "a file longer than 100 lines starts with a contents list",
+        ])
+
+    def test_reference_directly_in_references_passes(self) -> None:
+        self.reference("# Rules\n")
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_reference_in_a_folder_inside_references_is_named(self) -> None:
+        self.reference("# Rules\n", "references/money/rules.md")
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"plugins/{PLUGIN}/skills/{SKILL}/references/money/rules.md: a reference file sits directly in references/ of its skill, not in a folder inside it",
+        ])
+
+    def test_size_problems_are_part_of_the_full_run(self) -> None:
+        self.skill(description="d" * (check.DESCRIPTION_MAX_CHARS + 1))
+        self.assertEqual(rules(check.run(self.root, offline=True)), [
+            f"{SKILL_FILE}: description has 1025 characters; at most 1024",
+        ])
+
+
 class EditionTest(RepoCase):
     def setUp(self) -> None:
         super().setUp()
