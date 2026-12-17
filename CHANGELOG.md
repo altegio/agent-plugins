@@ -5,7 +5,7 @@ Each plugin release has one line per change. Versions follow the form 1.2.3.
 ## altegio-data-readonly 0.2.1 and altegio-data 0.2.1 — 17 December 2026
 
 - `references/counting-rules.md` and `references/constructor-crosswalk.md` of `altegio-report` start with a list of their contents, so an agent that reads only the top of a file sees what is in it.
-- The repository check now guards skill sizes: a `SKILL.md` has at most 500 lines and 20,000 characters, its description at most 1,024 characters, a file of a skill longer than 100 lines has a contents list in its first 15 lines, and reference files sit directly in `references/`.
+- The repository check now guards skill sizes: a `SKILL.md` has at most 500 lines and 20,000 characters, its description at most 1,024 characters, another Markdown file of a skill that is longer than 100 lines has a contents list in its first 15 lines, and reference files sit directly in `references/`. Three skills of `altegio-ai-toolkit` that were already over 20,000 characters are held at their present size: they may shrink, not grow.
 
 ## altegio-data-readonly 0.2.0 and altegio-data 0.2.0 — 17 December 2026
 

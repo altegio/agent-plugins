@@ -545,6 +545,18 @@ class SkillSizeTest(RepoCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_references_folder_inside_another_folder_is_named(self) -> None:
+        self.reference("# Rules\n", "notes/references/rules.md")
+        found = rules(check.check_skill_sizes(self.root))
+        self.assertEqual(len(found), 1)
+        self.assertIn("sits directly in references/ of its skill", found[0])
+
+    def test_long_reference_with_the_markdown_suffix_needs_contents_too(self) -> None:
+        self.reference("x\n" * (check.CONTENTS_NEEDED_AFTER_LINES + 1), "references/rules.markdown")
+        found = rules(check.check_skill_sizes(self.root))
+        self.assertEqual(len(found), 1)
+        self.assertIn("starts with a contents list", found[0])
+
     def test_held_skill_over_the_limit_at_its_size_passes(self) -> None:
         self.held_skill(0)
         self.assertEqual(rules(check.check_skill_sizes(self.root)), [])

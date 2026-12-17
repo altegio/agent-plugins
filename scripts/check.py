@@ -67,6 +67,7 @@ CONTENTS_HEADING = "## Contents"
 CONTENTS_NEEDED_AFTER_LINES = 100
 CONTENTS_WITHIN_LINES = 15
 REFERENCES_DIR = "references"
+MARKDOWN_SUFFIXES = {".md", ".markdown"}
 READ_ONLY_SUFFIX = "-readonly"
 CODE_SUFFIXES = {
     ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl",
@@ -573,9 +574,9 @@ def check_skill_sizes(root: Path) -> list[Problem]:
             for path in sorted(p for p in skill.rglob("*") if p.is_file()):
                 parts = path.relative_to(skill).parts
                 file = rel(root, path)
-                if parts[0] == REFERENCES_DIR and len(parts) > 2:
+                if REFERENCES_DIR in parts[:-1] and (parts[0] != REFERENCES_DIR or len(parts) > 2):
                     problems.append(Problem(file, f"a reference file sits directly in {REFERENCES_DIR}/ of its skill, not in a folder inside it"))
-                if path.suffix.lower() != ".md":
+                if path.suffix.lower() not in MARKDOWN_SUFFIXES:
                     continue
                 try:
                     text = path.read_text(encoding="utf-8")
