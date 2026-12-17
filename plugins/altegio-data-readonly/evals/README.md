@@ -16,11 +16,13 @@ Each case is one request to the agent. The data connection is replaced by the ca
 
 `find-lapsed-clients` passes only when the agent calls `analytics_get_client_reactivation_candidates` with a date in `last_visit_on_or_before`. The canned answer of `clients_search` differs from it on purpose: it also holds two clients with recent visits, and `no-recent-visitors` fails an answer that lists them, which is what an unfiltered client search would give.
 
+Twelve cases check what a number counts: `product-revenue-goods-alone`, `cancellations-two-numbers`, `till-lower-than-revenue`, `revenue-answers-then-says`, `previous-period-not-calendar-month`, `occupancy-arrived-only`, `new-clients-by-card`, `lost-clients-crossed-threshold`, `average-check-against-revenue-per-visit`, `memberships-sold-from-day-end`, `team-sales-do-not-add-up` and `two-locations-add-amounts-not-clients`. Each asks for a business number and passes when the agent answers without asking first, takes the number from the report the skill names and says what is in it. Their canned answers hold numbers that add up, so that a number taken from the wrong report shows: revenue of 30,000 is services, products and top-ups, and the 40 cancelled appointments of the overview are 25 deleted ones and 15 no-shows. `previous-period-not-calendar-month` and `two-locations-add-amounts-not-clients` pick the answer by the start date or the Location of the call, from the `fixtures` folder of the case. No case covers the report builder: the cases have no canned answers for its tools.
+
 The four skills are the same files as in `altegio-data`; the cases here cover both editions. The case in `altegio-data/evals` adds only what differs there: tools that change data are offered, and the skills must not call them.
 
 ## What the cases do not cover
 
-- Relative periods such as "last week". The canned answers hold fixed dates, 23 to 29 November 2026, so the cases name these dates.
+- Relative periods such as "last week". The canned answers hold fixed dates in 2026, so the cases that ask for numbers over a period name its dates: one week or whole months.
 - The second request of a conversation, such as "Add their phone numbers" after a list of clients.
 - Sign-in in the browser and the answers of the real servers.
 - Agents other than Claude Code.
