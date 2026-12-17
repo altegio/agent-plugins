@@ -4,6 +4,8 @@ One page per version: what works, with the exact commands, and what is planned. 
 
 The link check in `scripts/check.py` allows 404 responses for pages listed in `scripts/pending-pages.json` only before its `until` date (UTC); from that date, they fail the check. Before tagging a release, the list must be empty.
 
+The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks a file of a skill longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`.
+
 ## Works in this version
 
 - **Version:** 0.1.2
@@ -46,7 +48,7 @@ The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio
 
 Two more plugins of the same catalog, for people who ask their agent about the data of their own business. Install one of the two, not both: they carry the same four skills.
 
-- **Version:** 0.2.0 each
+- **Version:** 0.2.1 each
 - **Plugins:** `altegio-data-readonly`: the data connection cannot change data. `altegio-data`: it can, with the rights of the Altegio account that signed in, in every Location that account can open. With `altegio-ai-toolkit` installed, add `altegio-data`: both use the same `altegio-pro` connection, so business data has one sign-in
 - **Skills:** `altegio-report`, `altegio-find-clients`, `altegio-schedule`, `altegio-export`. The skills only read. Version 0.2.0 adds to `altegio-report` the rules for which report gives each number and the line that says what the number counts
 - **Connections:**
