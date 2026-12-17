@@ -42,15 +42,11 @@ Read the description of each API action from line 2 of the plan through the `alt
 
 ### Settings of the program
 
-It reads its settings from environment variables and, when a file `.env` lies next to it, loads that file first. Use these names: `ALTEGIO_API_KEY` for the key, `ALTEGIO_API_URL` for the base address of the API (its default is the address from the API description) and `ALTEGIO_LOCATION_ID` for the Location. Add the line `.env` to `.gitignore`; create the file if it is missing, and keep the lines it already has. Create the file `.env` next to the program with one line for each setting: the name, the sign `=` and no value. The person fills in the values. If a file `.env` is already there, do not open it and do not change it: tell the person which names to add to it.
+The program reads its settings from environment variables and, when a file `.env` lies next to it, loads that file first. Use these names: `ALTEGIO_API_KEY` for the key, `ALTEGIO_API_URL` for the base address of the API (its default is the address from the API description) and `ALTEGIO_LOCATION_ID` for the Location. Add the line `.env` to `.gitignore`; create the file if it is missing, and keep the lines it already has. Create the file `.env` next to the program with one line for each setting: the name, the sign `=` and no value. The person fills in the values. If a file `.env` is already there, do not open it and do not change it: tell the person which names to add to it.
 
 ### Compare each call
 
 Compare each call to Altegio in the code with its description again: the address, the method, the required parameters and the fields the code reads. Fix every difference.
-
-### If the `altegio-docs` connection does not answer
-
-If the `altegio-docs` connection does not answer, or answers with too little to check a call, for example with nothing but the status of an action, still write the program from the plan: do not stop and do not ask the person what to do. Part 3 then says which calls are not checked against the API description and may be wrong.
 
 ## Choose the path
 

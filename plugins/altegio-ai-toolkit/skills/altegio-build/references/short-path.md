@@ -39,7 +39,7 @@ Say "run" when this is done, and I will run it once.
 
 On the short path never ask where the program will run.
 
-If the `altegio-docs` connection does not answer, follow "If the `altegio-docs` connection does not answer" under "Calls to Altegio and settings" in `SKILL.md` of this skill.
+If the `altegio-docs` connection does not answer, or answers with too little to check a call, for example with nothing but the status of an action, still write the program from the plan: do not stop and do not ask the person what to do. Part 3 then says which calls are not checked against the API description and may be wrong.
 
 ## After the person says "run"
 
