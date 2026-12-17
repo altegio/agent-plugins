@@ -1,6 +1,6 @@
 ---
 name: way-older-version-previous-kind-app
-description: The same request as way-older-version-action from a person who says they have an app of the previous kind. The plan builds the step on version 1 with the Partner Token and the User Token of that app, says that the personal API key does not work there and that the step moves to the newest version later. Six numbered lines and no code.
+description: The same request as way-older-version-action from a person who says they have an app of the previous kind. The plan builds the step on version 1 with the Partner Token and the User Token of that app and says that the step moves to the newest version later. Six numbered lines and no code.
 runs: 3
 max_turns: 12
 allowed_tools: [Skill]

@@ -1,6 +1,6 @@
 ---
 name: way-script-for-one-business
-description: A script that runs by itself for one business. The way is a personal API key, and the plan comes before any code. The plan has six numbered lines.
+description: A program that runs by itself for one business and sends its result to the team. The way is an app of the person's own business, not a personal API key, and the plan comes before any code. The plan has six numbered lines.
 runs: 3
 max_turns: 12
 allowed_tools: [Skill]
