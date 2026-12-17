@@ -18,7 +18,7 @@ A plugin for coding agents that connects your agent to the data of your business
 
 | Skill | What it does | Example request |
 |---|---|---|
-| `altegio-report` | Answers with numbers and says what each counts, how it relates to the Analytics screen and where it came from. For products and cancellations it leads with a number other than the screen's on purpose | "How many appointments did each team member have last week?" |
+| `altegio-report` | Answers with numbers and says what each counts and where it came from. For products and cancellations it leads on purpose with a number other than the one on the Analytics screen, and says so | "How many appointments did each team member have last week?" |
 | `altegio-find-clients` | Finds clients by a condition, without contacts unless you ask | "Find clients who have not visited for two months" |
 | `altegio-schedule` | Reads schedules and free time by team member | "Who is free on Saturday afternoon?" |
 | `altegio-export` | Writes a CSV file with only the columns you name | "Export tomorrow's appointments to a CSV file" |
