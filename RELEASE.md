@@ -4,6 +4,8 @@ One page per version: what works, with the exact commands, and what is planned. 
 
 The link check in `scripts/check.py` allows 404 responses for pages listed in `scripts/pending-pages.json` only before its `until` date (UTC); from that date, they fail the check. Before tagging a release, the list must be empty.
 
+The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. Three skills of `altegio-ai-toolkit` that were already over 20,000 characters are held at their present size.
+
 ## Works in this version
 
 - **Version:** 0.1.2
@@ -46,7 +48,7 @@ The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio
 
 Two more plugins of the same catalog, for people who ask their agent about the data of their own business. Install one of the two, not both: they carry the same four skills.
 
-- **Version:** 0.2.0 each
+- **Version:** 0.2.1 each
 - **Plugins:** `altegio-data-readonly`: the data connection cannot change data. `altegio-data`: it can, with the rights of the Altegio account that signed in, in every Location that account can open. With `altegio-ai-toolkit` installed, add `altegio-data`: both use the same `altegio-pro` connection, so business data has one sign-in
 - **Skills:** `altegio-report`, `altegio-find-clients`, `altegio-schedule`, `altegio-export`. The skills only read. Version 0.2.0 adds to `altegio-report` the rules for which report gives each number and the line that says what the number counts
 - **Connections:**
@@ -102,6 +104,7 @@ Single runs differ. Two full runs of the 74 cases on version 0.1.1 gave 74 and 7
 | The app starter verifies installation events and starts as this sheet says | A clone without sign-in on Node.js 22.15.0: `npm install`, `npm test` (50 of 50), `npm run scan`, `npm run check`, `npm start`, three test events (accepted, duplicate, wrong signature) | 16 December 2026 | Pass |
 | An app created in Developer Hub calls API v1 as the portal page "When to use the legacy versions" says | The two steps of its section "Call API v1 from your app" with a test app in a test Location, reads only | 16 December 2026 | Pass |
 | The portal links in the READMEs, the skills, the guides and this sheet open, and the portal page about the toolkit gives the commands of this sheet | `python3 scripts/check.py`, which reads the Markdown and JSON files outside the `evals` folders and the changelog; the commands of the portal page compared with this sheet | 16 December 2026 | Pass |
+| Every `SKILL.md` stays within 500 lines and 20,000 characters and its description within 1,024 characters; another Markdown file of a skill that is longer than 100 lines has a contents list in its first 15 lines; reference files sit directly in `references/` | `python3 scripts/check.py` | 17 December 2026 | Pass. Three skills of `altegio-ai-toolkit` are over 20,000 characters and are held at their present size, which may shrink but not grow: `altegio-build` 34,251, `altegio-choose-way` 27,888, `altegio-installation-events` 23,974 |
 
 Cases of `altegio-ai-toolkit` that failed in that run, and what their further runs gave:
 

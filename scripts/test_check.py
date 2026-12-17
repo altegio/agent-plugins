@@ -469,6 +469,133 @@ class SkillTest(RepoCase):
         self.assertTrue(found[0].startswith(f"{SKILL_FILE}: cannot be read"), found)
 
 
+class SkillSizeTest(RepoCase):
+    REFERENCE = f"plugins/{PLUGIN}/skills/{SKILL}/references/rules.md"
+
+    def skill(self, body: str = "", description: str = "Sample skill.") -> None:
+        self.set_skill(f"---\nname: {SKILL}\ndescription: {description}\n---\n{body}")
+
+    def reference(self, text: str, name: str = "references/rules.md") -> None:
+        write(self.plugin / "skills" / SKILL / name, text)
+
+    def test_skill_at_the_line_limit_passes(self) -> None:
+        self.skill("x\n" * (check.SKILL_MAX_LINES - 4))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_skill_over_the_line_limit_is_named(self) -> None:
+        self.skill("x\n" * (check.SKILL_MAX_LINES - 3))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: 501 lines; a SKILL.md has at most 500: move details to files in references/",
+        ])
+
+    def test_skill_at_the_character_limit_passes(self) -> None:
+        head = f"---\nname: {SKILL}\ndescription: Sample skill.\n---\n"
+        self.skill("x" * (check.SKILL_MAX_CHARS - len(head)))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_skill_over_the_character_limit_is_named(self) -> None:
+        head = f"---\nname: {SKILL}\ndescription: Sample skill.\n---\n"
+        self.skill("é" * (check.SKILL_MAX_CHARS - len(head) + 1))
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: 20001 characters; a SKILL.md has at most 20000, about the 5,000 tokens "
+            "Claude Code keeps of a skill when it compacts a long conversation",
+        ])
+
+    def test_description_at_the_limit_passes(self) -> None:
+        self.skill(description="d" * check.DESCRIPTION_MAX_CHARS)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_description_over_the_limit_is_named(self) -> None:
+        self.skill(description=">\n  " + "d" * 1000 + "\n  " + "d" * 30)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: description has 1031 characters; at most 1024",
+        ])
+
+    def test_blank_line_inside_a_block_description_counts(self) -> None:
+        self.skill(description="|-\n  " + "a" * 512 + "\n\n  " + "b" * 511)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: description has 1025 characters; at most 1024",
+        ])
+
+    def test_long_reference_with_contents_near_the_top_passes(self) -> None:
+        top = "# Rules\n\n" + "Intro.\n" * 12 + "## Contents\n\n- Money\n"
+        self.reference(top + "x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_short_reference_needs_no_contents(self) -> None:
+        self.reference("x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_long_reference_without_contents_near_the_top_is_named(self) -> None:
+        top = "# Rules\n\n" + "Intro.\n" * 13 + "## Contents\n\n- Money\n"
+        self.reference(top + "x\n" * check.CONTENTS_NEEDED_AFTER_LINES)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{self.REFERENCE}: 118 lines and no '## Contents' heading in the first 15 lines: "
+            "a file longer than 100 lines starts with a contents list",
+        ])
+
+    def test_reference_directly_in_references_passes(self) -> None:
+        self.reference("# Rules\n")
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_reference_in_a_folder_inside_references_is_named(self) -> None:
+        self.reference("# Rules\n", "references/money/rules.md")
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"plugins/{PLUGIN}/skills/{SKILL}/references/money/rules.md: a reference file sits directly in references/ of its skill, not in a folder inside it",
+        ])
+
+    def held_skill(self, extra: int, held: int = check.SKILL_MAX_CHARS + 100) -> None:
+        head = f"---\nname: {SKILL}\ndescription: Sample skill.\n---\n"
+        self.skill("x" * (held + extra - len(head)))
+        patcher = mock.patch.dict(check.OVERSIZED_SKILLS, {SKILL_FILE: held}, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_references_folder_inside_another_folder_is_named(self) -> None:
+        self.reference("# Rules\n", "notes/references/rules.md")
+        found = rules(check.check_skill_sizes(self.root))
+        self.assertEqual(len(found), 1)
+        self.assertIn("sits directly in references/ of its skill", found[0])
+
+    def test_long_reference_with_the_markdown_suffix_needs_contents_too(self) -> None:
+        self.reference("x\n" * (check.CONTENTS_NEEDED_AFTER_LINES + 1), "references/rules.markdown")
+        found = rules(check.check_skill_sizes(self.root))
+        self.assertEqual(len(found), 1)
+        self.assertIn("starts with a contents list", found[0])
+
+    def test_held_skill_over_the_limit_at_its_size_passes(self) -> None:
+        self.held_skill(0)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_held_skill_that_grew_is_named(self) -> None:
+        self.held_skill(1)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: 20101 characters; this SKILL.md is held at 20100 in OVERSIZED_SKILLS and may shrink, not grow",
+        ])
+
+    def test_held_skill_within_the_limit_must_leave_the_list(self) -> None:
+        self.held_skill(-100)
+        self.assertEqual(rules(check.check_skill_sizes(self.root)), [
+            f"{SKILL_FILE}: 20000 characters, within the limit of 20000: remove it from OVERSIZED_SKILLS in scripts/check.py",
+        ])
+
+    def test_held_skill_that_does_not_exist_is_named(self) -> None:
+        missing = f"plugins/{PLUGIN}/skills/gone/SKILL.md"
+        with mock.patch.dict(check.OVERSIZED_SKILLS, {missing: 30000}, clear=True):
+            found = rules(check.check_skill_sizes(self.root))
+        self.assertEqual(found, [f"scripts/check.py: OVERSIZED_SKILLS lists {missing}, which does not exist: remove it from the list"])
+
+    def test_held_skill_of_a_plugin_not_in_the_checkout_is_not_compared(self) -> None:
+        with mock.patch.dict(check.OVERSIZED_SKILLS, {"plugins/other-plugin/skills/gone/SKILL.md": 30000}, clear=True):
+            self.assertEqual(rules(check.check_skill_sizes(self.root)), [])
+
+    def test_size_problems_are_part_of_the_full_run(self) -> None:
+        self.skill(description="d" * (check.DESCRIPTION_MAX_CHARS + 1))
+        self.assertEqual(rules(check.run(self.root, offline=True)), [
+            f"{SKILL_FILE}: description has 1025 characters; at most 1024",
+        ])
+
+
 class EditionTest(RepoCase):
     def setUp(self) -> None:
         super().setUp()
@@ -921,6 +1048,13 @@ class RepositoryTest(unittest.TestCase):
             self.assertIsNotNone(found, grader)
             for placeholder in placeholders:
                 self.assertRegex(placeholder, found.group(1), f"{grader.parent.parent.name}: {placeholder}")
+
+    def test_every_held_skill_is_in_this_repository_and_over_the_limit(self) -> None:
+        self.assertTrue(check.OVERSIZED_SKILLS)
+        for name, held in check.OVERSIZED_SKILLS.items():
+            size = len((REPO / name).read_text(encoding="utf-8"))
+            self.assertGreater(size, check.SKILL_MAX_CHARS, name)
+            self.assertLessEqual(size, held, name)
 
     def test_the_offline_checks_pass(self) -> None:
         self.assertEqual(rules(check.run(REPO, offline=True)), [])

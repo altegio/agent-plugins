@@ -53,6 +53,21 @@ MARKER_HOST = "mcp.alteg.io"
 MARKER_HEADER = "X-Altegio-Plugin"
 MARKER_KEYS = ("headers", "http_headers")
 SKILLS_DIR = "skills"
+SKILL_MAX_LINES = 500
+# About 5,000 tokens: Claude Code keeps only the first 5,000 tokens of a skill when it compacts a long conversation.
+SKILL_MAX_CHARS = 20_000
+# Skills that were over SKILL_MAX_CHARS when the limit came in, each held at its size then: it may shrink, not grow.
+OVERSIZED_SKILLS = {
+    "plugins/altegio-ai-toolkit/skills/altegio-build/SKILL.md": 34251,
+    "plugins/altegio-ai-toolkit/skills/altegio-choose-way/SKILL.md": 27888,
+    "plugins/altegio-ai-toolkit/skills/altegio-installation-events/SKILL.md": 23974,
+}
+DESCRIPTION_MAX_CHARS = 1024
+CONTENTS_HEADING = "## Contents"
+CONTENTS_NEEDED_AFTER_LINES = 100
+CONTENTS_WITHIN_LINES = 15
+REFERENCES_DIR = "references"
+MARKDOWN_SUFFIXES = {".md", ".markdown"}
 READ_ONLY_SUFFIX = "-readonly"
 CODE_SUFFIXES = {
     ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl",
@@ -527,6 +542,91 @@ def check_skills(root: Path) -> list[Problem]:
     return problems
 
 
+def description_length(text: str) -> int:
+    """Characters of the description as written. Every line break inside it counts, so a block is never measured short."""
+    lines = [line.rstrip() for line in text.lstrip("\ufeff").splitlines()]
+    if not lines or lines[0] != "---":
+        return 0
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        return 0
+    parts: list[str] | None = None
+    for line in lines[1:end]:
+        if parts is not None:
+            if line and not line.startswith((" ", "\t")):
+                break
+            parts.append(line.strip())
+        elif line.startswith("description:"):
+            value = line.split(":", 1)[1].strip()
+            parts = [] if value in BLOCK_MARKERS else [unquote(value)]
+    if not parts:
+        return 0
+    while parts and not parts[-1]:
+        parts.pop()
+    return len("\n".join(parts))
+
+
+def skill_size_problems(text: str, held: int | None = None) -> list[str]:
+    found: list[str] = []
+    lines = len(text.splitlines())
+    if lines > SKILL_MAX_LINES:
+        found.append(f"{lines} lines; a SKILL.md has at most {SKILL_MAX_LINES}: move details to files in {REFERENCES_DIR}/")
+    if held is not None:
+        if len(text) <= SKILL_MAX_CHARS:
+            found.append(f"{len(text)} characters, within the limit of {SKILL_MAX_CHARS}: remove it from OVERSIZED_SKILLS in scripts/check.py")
+        elif len(text) > held:
+            found.append(f"{len(text)} characters; this SKILL.md is held at {held} in OVERSIZED_SKILLS and may shrink, not grow")
+    elif len(text) > SKILL_MAX_CHARS:
+        found.append(
+            f"{len(text)} characters; a SKILL.md has at most {SKILL_MAX_CHARS}, about the 5,000 tokens "
+            "Claude Code keeps of a skill when it compacts a long conversation"
+        )
+    length = description_length(text)
+    if length > DESCRIPTION_MAX_CHARS:
+        found.append(f"description has {length} characters; at most {DESCRIPTION_MAX_CHARS}")
+    return found
+
+
+def check_skill_sizes(root: Path) -> list[Problem]:
+    """Skills stay small enough to load whole, and long reference files say what is in them at the top."""
+    problems: list[Problem] = []
+    for plugin in plugin_dirs(root):
+        skills = plugin / SKILLS_DIR
+        if not skills.is_dir():
+            continue
+        for skill in sorted(p for p in skills.iterdir() if p.is_dir()):
+            for path in sorted(p for p in skill.rglob("*") if p.is_file()):
+                parts = path.relative_to(skill).parts
+                file = rel(root, path)
+                if REFERENCES_DIR in parts[:-1] and (parts[0] != REFERENCES_DIR or len(parts) > 2):
+                    problems.append(Problem(file, f"a reference file sits directly in {REFERENCES_DIR}/ of its skill, not in a folder inside it"))
+                if path.suffix.lower() not in MARKDOWN_SUFFIXES:
+                    continue
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except (OSError, ValueError) as error:
+                    # check_skills reports a SKILL.md that cannot be read.
+                    if parts != ("SKILL.md",):
+                        problems.append(Problem(file, f"cannot be read, its size was not checked: {error}"))
+                    continue
+                if parts == ("SKILL.md",):
+                    problems += [Problem(file, rule) for rule in skill_size_problems(text, OVERSIZED_SKILLS.get(file))]
+                    continue
+                lines = text.splitlines()
+                if len(lines) > CONTENTS_NEEDED_AFTER_LINES and CONTENTS_HEADING not in (line.rstrip() for line in lines[:CONTENTS_WITHIN_LINES]):
+                    problems.append(Problem(
+                        file,
+                        f"{len(lines)} lines and no {CONTENTS_HEADING!r} heading in the first {CONTENTS_WITHIN_LINES} lines: "
+                        f"a file longer than {CONTENTS_NEEDED_AFTER_LINES} lines starts with a contents list",
+                    ))
+    for name in sorted(OVERSIZED_SKILLS):
+        # A checkout without the plugin, such as the checker's own test folders, has nothing to compare.
+        if (root / Path(name).parts[0] / Path(name).parts[1]).is_dir() and not (root / name).is_file():
+            problems.append(Problem("scripts/check.py", f"OVERSIZED_SKILLS lists {name}, which does not exist: remove it from the list"))
+    return problems
+
+
 def skill_files(plugin: Path) -> dict[str, bytes]:
     skills = plugin / SKILLS_DIR
     return {path.relative_to(skills).as_posix(): path.read_bytes() for path in sorted(skills.rglob("*")) if path.is_file()}
@@ -771,6 +871,7 @@ def run(root: Path, offline: bool = False, notes: list[str] | None = None) -> li
         ("secrets", check_secrets),
         ("composition", check_composition),
         ("skills", check_skills),
+        ("skill sizes", check_skill_sizes),
         ("editions", check_editions),
         ("repository links", check_repo_links),
     ]

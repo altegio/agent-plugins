@@ -2,6 +2,17 @@
 
 Names were checked against production on 2026-12-17. Columns and measures that exist only for chains were not checked.
 
+## Contents
+
+- Which source to use
+- Query rules
+- Money
+- Appointments
+- Team
+- Clients
+- Services and products
+- Lines to say for the rows where the report builder is the default
+
 ## Which source to use
 
 - Pro (`analytics_*` tools) is the default. Its numbers are the ones on the Analytics screens.
