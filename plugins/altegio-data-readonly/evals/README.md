@@ -22,7 +22,7 @@ The four skills are the same files as in `altegio-data`; the cases here cover bo
 
 ## What the cases do not cover
 
-- Relative periods such as "last week". The canned answers hold fixed dates, 23 to 29 November 2026, so the cases name these dates.
+- Relative periods such as "last week". The canned answers hold fixed dates in 2026, so the cases that ask for numbers over a period name its dates: one week or whole months.
 - The second request of a conversation, such as "Add their phone numbers" after a list of clients.
 - Sign-in in the browser and the answers of the real servers.
 - Agents other than Claude Code.
