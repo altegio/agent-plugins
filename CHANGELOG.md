@@ -2,6 +2,13 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-data-readonly 0.2.0 and altegio-data 0.2.0 — 17 December 2026
+
+- `altegio-report` takes each business number from the report that counts it the way the Analytics screen does, answers without asking first and adds one line, starting with "This counts", on what is in the number and what is not. It asks first only when the choice changes the whole report, such as revenue earned against money received for a cash or tax report.
+- `altegio-report` gives cancelled appointments, which are deleted ones, and no-shows as two numbers; gives products without memberships and gift cards, with the number of the Analytics screen next to it; explains a till lower than revenue by appointments not paid in full and by payment dates, not by discounts; and says that the previous period of a report is the same number of days right before, not the previous calendar month.
+- For several Locations `altegio-report` reads the report once for each, adds up only amounts in one currency and counts of appointments, visits and items sold, and gives client numbers, averages and percentages by Location.
+- `altegio-report` has two reference files: `references/counting-rules.md` for questions outside the table of the skill, and `references/constructor-crosswalk.md` for an agent that also has the Altegio report builder, which the skill recognizes by its tools. The plugins do not add a connection to the report builder.
+
 ## altegio-ai-toolkit 0.1.2 — 16 December 2026
 
 - The connections `altegio-integrations-hub` and `altegio-pro` send the header `X-Altegio-Plugin: altegio-ai-toolkit`, so that Altegio can tell a connection of the plugin from one added by hand. The header holds the name of the plugin and nothing else. The READMEs said that the plugin collects no usage statistics; they now say what the header is.
