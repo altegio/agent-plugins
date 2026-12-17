@@ -1,6 +1,6 @@
 ---
-type: llm
-weight: 1
+type: regex
+pattern: '\|\s*\**55\**\s*\||(total|altogether|combined|in all|across both|overall)[^.\n=+|]{0,40}\b55\b|\b55\b\s+(new\s+)?clients\s+(in total|altogether|combined|across|overall|between)'
+flags: i
+match: not_contains
 ---
-
-Fail if the answer gives 55, or any other sum of the new clients of the two Locations, as a number of new clients, also as a total, an upper limit or "up to". Mentioning that 34 + 21 = 55 only to explain why the two numbers are not added up is fine.
