@@ -28,14 +28,14 @@ The skills only read. The plugin runs nothing on your machine: it has no scripts
 
 ## Report builder
 
-The report builder gives numbers that Altegio Pro reports do not have, such as goods sold without memberships and gift cards, or clients who came back within 30 days. `altegio-report` uses it only for the numbers its [crosswalk](skills/altegio-report/references/constructor-crosswalk.md) gives to it, and answers everything else from Altegio Pro.
+The report builder gives numbers that Altegio Pro reports do not have, such as goods sold without memberships and gift cards counted by sale date, or clients who came back within 30 days. `altegio-report` uses it only for the numbers its [crosswalk](skills/altegio-report/references/constructor-crosswalk.md) gives to it, and answers everything else from Altegio Pro.
 
 - The report builder is in alpha. It works only in Locations where Altegio has switched it on.
 - Sign in to it when you want those numbers. The sign-in page grants every Location where your account has the report-builder right, always with both of its rights: "View analytics" and "Manage analytics reports". You cannot pick Locations or rights there.
 - If your account has no such Location, the sign-in page says that the account has no chains or locations the connection can access, and the connection stays signed out. The plugin then works with Altegio Pro alone.
 - If the report builder is switched off in a Location where your account has the right, sign-in succeeds, but the report builder refuses every request for that Location. The agent then answers from Altegio Pro.
 - The report builder never changes business data. With "Manage analytics reports" it can order a dataset build and save, rename or delete saved reports. Saved reports belong to the Location and are shared by its users. The skills never save, rename or delete a report.
-- Without the sign-in the agent gets no tools from this connection and answers from Altegio Pro, as before.
+- If you do not sign in to it, the plugin works with Altegio Pro alone.
 
 To sign in: in Claude Code run `/mcp`, choose `plugin:altegio-data-readonly:altegio-analytics` and click Authenticate. In Codex run `codex mcp login altegio-analytics`.
 
