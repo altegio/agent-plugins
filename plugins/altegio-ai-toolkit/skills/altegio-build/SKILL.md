@@ -32,22 +32,6 @@ The program reads its key from an environment variable that the person sets them
 
 Read the plan: in this conversation, or under "Plan" in `AGENTS.md` of the project, or under "From the plan" in `docs/spec.md`. You need all six lines of it in every step: the way (line 1), the API actions (line 2), what is missing (line 3), the rights (line 4), the person's own steps (line 5), and where the program runs and why (line 6). Never write a call to an action that line 3 names as missing. When the plan builds a step on an older version of the API with a token of an app created in Developer Hub, read how that token is requested and sent in the section "Call API v1 from your app" of the portal page "When to use the legacy versions", through `search` of `altegio-docs`, and write that request from the section, not from memory. Where the section and this skill differ on that request, for example on `scope`, follow the section. If the section cannot be read, write the other steps, leave out that request and the calls that need it, and say so in the message that follows the code. For the credentials of an app of the previous kind, follow the introduction of that version's description instead.
 
-## Calls to Altegio and settings
-
-Both paths use this section: the files of the short path and of the full path point to its parts by name.
-
-### Read each API action
-
-Read the description of each API action from line 2 of the plan through the `altegio-docs` connection: the address, the method, the required parameters and the fields of the answer. Write no call from memory. An action can have its own server, and then its address is that server plus the path. `getEndpointInfo` returns only the general server of the API, so for the token action and the other actions whose paths start with `/oauth/` or `/.well-known/`, read `definition.paths[path].servers` in `getFullApiDescription`. The address of the token request has no `/api/v3` in it, and neither has the address of any other such action, for example `/oauth/accessible-resources`: build each from its own server, never from the base address of the API. The page where a person signs in with Altegio is a browser page, not an API action, so it is not among `definition.paths`, and that does not make sign-in missing. Its address is the `authorization_endpoint` of the discovery document `https://api.alteg.io/.well-known/oauth-authorization-server`; the token address is the `token_endpoint` of the same document. The API description shows this document as the action `/.well-known/oauth-authorization-server` and describes the sign-in steps in its introduction.
-
-### Settings of the program
-
-The program reads its settings from environment variables and, when a file `.env` lies next to it, loads that file first. Use these names: `ALTEGIO_API_KEY` for the key, `ALTEGIO_API_URL` for the base address of the API (its default is the address from the API description) and `ALTEGIO_LOCATION_ID` for the Location. Add the line `.env` to `.gitignore`; create the file if it is missing, and keep the lines it already has. Create the file `.env` next to the program with one line for each setting: the name, the sign `=` and no value. The person fills in the values. If a file `.env` is already there, do not open it and do not change it: tell the person which names to add to it.
-
-### Compare each call
-
-Compare each call to Altegio in the code with its description again: the address, the method, the required parameters and the fields the code reads. Fix every difference.
-
 ## Choose the path
 
 Do not ask the person which path they want. Choose it by this table:
@@ -71,3 +55,19 @@ A program of way C or D works through an app in Developer Hub. Before you list t
 - `references/short-path.md`: the short path and the run after the person says "run". Read it when the path is short.
 - `references/app.md`: the app of ways C and D in Developer Hub. Read it on way C or D before you list the person's own steps or create the app.
 - `templates/spec.md`, `templates/plan.md`, `templates/AGENTS.md` and `templates/test-cases.md`: the files of the project. Read each when a step of your path creates a file from it.
+
+## Calls to Altegio and settings
+
+Both paths use this section: the files of the short path and of the full path point to its parts by name.
+
+### Read each API action
+
+Read the description of each API action from line 2 of the plan through the `altegio-docs` connection: the address, the method, the required parameters and the fields of the answer. Write no call from memory. An action can have its own server, and then its address is that server plus the path. `getEndpointInfo` returns only the general server of the API, so for the token action and the other actions whose paths start with `/oauth/` or `/.well-known/`, read `definition.paths[path].servers` in `getFullApiDescription`. The address of the token request has no `/api/v3` in it, and neither has the address of any other such action, for example `/oauth/accessible-resources`: build each from its own server, never from the base address of the API. The page where a person signs in with Altegio is a browser page, not an API action, so it is not among `definition.paths`, and that does not make sign-in missing. Its address is the `authorization_endpoint` of the discovery document `https://api.alteg.io/.well-known/oauth-authorization-server`; the token address is the `token_endpoint` of the same document. The API description shows this document as the action `/.well-known/oauth-authorization-server` and describes the sign-in steps in its introduction.
+
+### Settings of the program
+
+The program reads its settings from environment variables and, when a file `.env` lies next to it, loads that file first. Use these names: `ALTEGIO_API_KEY` for the key, `ALTEGIO_API_URL` for the base address of the API (its default is the address from the API description) and `ALTEGIO_LOCATION_ID` for the Location. Add the line `.env` to `.gitignore`; create the file if it is missing, and keep the lines it already has. Create the file `.env` next to the program with one line for each setting: the name, the sign `=` and no value. The person fills in the values. If a file `.env` is already there, do not open it and do not change it: tell the person which names to add to it.
+
+### Compare each call
+
+Compare each call to Altegio in the code with its description again: the address, the method, the required parameters and the fields the code reads. Fix every difference.
