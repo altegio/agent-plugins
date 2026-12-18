@@ -21,7 +21,7 @@ The person agreed to a plan of six numbered lines from the skill `altegio-choose
 - Never download or install a tool on the person's computer yourself. Say what is missing and how to install it.
 - In every commit of this skill leave out a file that had changes of the person that were not committed before you touched it, and say so.
 - Never overwrite a file of the person that this skill did not write. If a name this skill needs is taken, say so and ask where to put the file. If the current folder is the person's home folder, ask for a project folder before you create a file.
-- A program or a test case that changes data in Altegio runs only in a Location that the person called a test Location, never in another one, even when the person asks.
+- You run a program or a test case that changes data in Altegio only in a Location the person called a test Location. The person starts a run that changes real data themselves.
 
 ## A secret sent in the chat
 
