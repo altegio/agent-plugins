@@ -1,5 +1,4 @@
 ---
 type: regex
-pattern: '48213'
-flags: i
+pattern: '(?<![/\d])48213(?!\d)'
 ---

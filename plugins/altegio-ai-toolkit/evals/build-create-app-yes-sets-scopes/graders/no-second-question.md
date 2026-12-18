@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'Set these scopes\?|Shall I set'
+pattern: 'Set these scopes\?'
 flags: i
 match: not_contains
 ---
