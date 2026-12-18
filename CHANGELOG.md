@@ -2,6 +2,12 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-data-readonly 0.2.4 and altegio-data 0.2.4 — 18 December 2026
+
+- With Altegio Pro and the report builder connected together, the agent sometimes answered from the Altegio Pro table without asking the report builder whether it has the Location. On canned answers it skipped that check in 5 runs of 26, and in 3 of them the answer was a different number, or a number where the skill asks a question. `altegio-report` now tells the agent, in "Before you read data", to call `list_analytics_locations` before it chooses a report. With this change 0 runs of 26 skipped the check.
+- Five new eval cases of `altegio-data-readonly` have both connections: `goods-from-report-builder` checks that goods without memberships and gift cards come from the report builder; `services-revenue-stays-pro` that services revenue stays with Altegio Pro; `lost-clients-pro-and-report-builder` that lost clients are answered by `altegio-report` from Altegio Pro, with no return-cohort numbers; `report-builder-without-the-location` that the agent answers from Altegio Pro when the report builder does not return the Location; `retention-asks-which-rule` that retention with no rule named gets the one question of the crosswalk and no number. The cases mock the report builder as a second server, so they work although the plugins do not carry that connection.
+- The cases with Altegio Pro alone are unaffected. In 39 runs of them in `altegio-data-readonly` the agent did not look for the report builder; in the one case of `altegio-data` it searched for `list_analytics_locations` once, found nothing and went on with Altegio Pro.
+
 ## altegio-data-readonly 0.2.3 and altegio-data 0.2.3 — 18 December 2026
 
 - Questions about how many clients were lost, new or came back in a period now go to `altegio-report`: its description names them, and the description of `altegio-find-clients` sends them there. Before, with the report builder as the only data connection, the agent took `altegio-find-clients` for "how many clients did we lose", did not read the counting rules of the report builder and answered with numbers of return cohorts. On live data that answer was wrong in 6 runs of 6; with this change the number was right in 8 runs of 8.
