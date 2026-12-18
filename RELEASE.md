@@ -48,7 +48,7 @@ The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio
 
 Two more plugins of the same catalog, for people who ask their agent about the data of their own business. Install one of the two, not both: they carry the same four skills.
 
-- **Version:** 0.2.4 each
+- **Version:** 0.3.0 each
 - **Plugins:** `altegio-data-readonly`: the data connection cannot change data. `altegio-data`: it can, with the rights of the Altegio account that signed in, in every Location that account can open. With `altegio-ai-toolkit` installed, add `altegio-data`: both use the same `altegio-pro` connection, so business data has one sign-in
 - **Skills:** `altegio-report`, `altegio-find-clients`, `altegio-schedule`, `altegio-export`. The skills only read. Version 0.2.0 adds to `altegio-report` the rules for which report gives each number and the line that says what the number counts
 - **Connections:**
@@ -58,13 +58,14 @@ Two more plugins of the same catalog, for people who ask their agent about the d
 | `altegio-data-readonly` | `altegio-pro-readonly` | `https://mcp.alteg.io/pro/readonly` | Browser |
 | `altegio-data` | `altegio-pro` | `https://mcp.alteg.io/pro` | Browser |
 | both | `altegio-knowledge` | `https://mcp.alteg.io/knowledge` | Browser, separate; the skills work without it |
+| both | `altegio-analytics` | `https://mcp.alteg.io/analytics` | Browser, separate; optional: the skills work without it |
 
 Every connection of a data plugin sends the header `X-Altegio-Plugin` with the name of its plugin, `altegio-data-readonly` or `altegio-data`. After the update from 0.1.0, Claude Code asks for the sign-ins once more; Codex keeps them.
 
 - **Install in Claude Code:** `claude plugin install altegio-data-readonly --marketplace altegio/agent-plugins`, or the same with `altegio-data`. Inside a session: `/plugin marketplace add altegio/agent-plugins`, then `/plugin install altegio-data-readonly@altegio`
 - **Install in Codex:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-data-readonly@altegio`
 - **Install in Cursor:** the commands in the plugin's own README, `plugins/altegio-data-readonly/README.md` or `plugins/altegio-data/README.md`
-- **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`
+- **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`. The report builder, optional: `plugin:altegio-data-readonly:altegio-analytics` in `/mcp`, or `codex mcp login altegio-analytics`. It is in alpha and works only in Locations where Altegio has switched it on; its sign-in grants every Location where the account has the report-builder right, with both rights, "View analytics" and "Manage analytics reports"
 - **First prompt:** `How many appointments did each team member have last week?`
 - **Verified on:** Claude Code 2.1.347 with `altegio-data` and Codex CLI 0.172.0 with `altegio-data-readonly`, 16 December 2026
 

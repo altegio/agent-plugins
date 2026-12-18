@@ -7,8 +7,8 @@ This repository is the Altegio plugin catalog for coding agents. It holds three 
 | Plugin | For whom | What is inside |
 |---|---|---|
 | **Altegio AI Toolkit**, `altegio-ai-toolkit` | People who build apps for Altegio | Developer Hub, your business data, portal search and four skills for setting up and building apps. The rest of this page is about it |
-| **Altegio Data (read-only)**, [`altegio-data-readonly`](plugins/altegio-data-readonly/README.md) | People who ask questions about their business data | The data connection without the right to change anything, and skills for reports, finding clients, schedules and exports |
-| **Altegio Data**, [`altegio-data`](plugins/altegio-data/README.md) | People who also change data while they chat | The same skills, and the data connection can change data |
+| **Altegio Data (read-only)**, [`altegio-data-readonly`](plugins/altegio-data-readonly/README.md) | People who ask questions about their business data | The data connection without the right to change anything, the report builder connection (optional, in alpha), and skills for reports, finding clients, schedules and exports |
+| **Altegio Data**, [`altegio-data`](plugins/altegio-data/README.md) | People who also change data while they chat | The same skills and report builder connection, and the data connection can change data |
 
 If you build apps and have Altegio AI Toolkit, add `altegio-data` to get the data skills. It uses the same `altegio-pro` connection as the toolkit, so you still have one data connection and one sign-in to business data.
 

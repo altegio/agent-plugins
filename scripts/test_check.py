@@ -983,8 +983,8 @@ class RepositoryTest(unittest.TestCase):
 
     def test_data_plugins_have_their_connections_and_skills(self) -> None:
         expected = {
-            "altegio-data-readonly": {"altegio-pro-readonly": "https://mcp.alteg.io/pro/readonly", "altegio-knowledge": "https://mcp.alteg.io/knowledge"},
-            "altegio-data": {"altegio-pro": "https://mcp.alteg.io/pro", "altegio-knowledge": "https://mcp.alteg.io/knowledge"},
+            "altegio-data-readonly": {"altegio-pro-readonly": "https://mcp.alteg.io/pro/readonly", "altegio-knowledge": "https://mcp.alteg.io/knowledge", "altegio-analytics": "https://mcp.alteg.io/analytics"},
+            "altegio-data": {"altegio-pro": "https://mcp.alteg.io/pro", "altegio-knowledge": "https://mcp.alteg.io/knowledge", "altegio-analytics": "https://mcp.alteg.io/analytics"},
         }
         for name, addresses in expected.items():
             plugin = REPO / "plugins" / name

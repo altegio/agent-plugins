@@ -14,6 +14,7 @@ A plugin for coding agents that connects your agent to the data of your business
 
 - **`altegio-pro`**: your business data, `https://mcp.alteg.io/pro`. Reads and changes, with the rights of your Altegio account in every Location (a branch of your business in Altegio) that account can open. Sign-in in the browser.
 - **`altegio-knowledge`**: the Altegio help center, `https://mcp.alteg.io/knowledge`. A separate sign-in in the browser. The skills work without it.
+- **`altegio-analytics`**: the report builder, `https://mcp.alteg.io/analytics`. A separate sign-in in the browser, optional: the skills work without it. See [Report builder](#report-builder).
 - **Four skills**:
 
 | Skill | What it does | Example request |
@@ -25,6 +26,19 @@ A plugin for coding agents that connects your agent to the data of your business
 
 The skills only read. The plugin runs nothing on your machine: it has no scripts, no local servers and no commands that start by themselves. It holds no keys and collects nothing on your machine. Its connections send the header `X-Altegio-Plugin`, which holds the name of the plugin and nothing else.
 
+## Report builder
+
+The report builder gives numbers that Altegio Pro reports do not have, such as goods sold without memberships and gift cards counted by sale date, or clients who came back within 30 days. `altegio-report` uses it only for the numbers its [crosswalk](skills/altegio-report/references/constructor-crosswalk.md) gives to it, and answers everything else from Altegio Pro.
+
+- The report builder is in alpha. It works only in Locations where Altegio has switched it on.
+- Sign in to it when you want those numbers. The sign-in page grants every Location where your account has the report-builder right, always with both of its rights: "View analytics" and "Manage analytics reports". You cannot pick Locations or rights there.
+- If your account has no such Location, the sign-in page says that the account has no chains or locations the connection can access, and the connection stays signed out. The plugin then works with Altegio Pro alone.
+- If the report builder is switched off in a Location where your account has the right, sign-in succeeds, but the report builder refuses every request for that Location. The agent then answers from Altegio Pro.
+- The report builder never changes business data. With "Manage analytics reports" it can order a dataset build and save, rename or delete saved reports. Saved reports belong to the Location and are shared by its users. The skills never save, rename or delete a report.
+- If you do not sign in to it, the plugin works with Altegio Pro alone.
+
+To sign in: in Claude Code run `/mcp`, choose `plugin:altegio-data:altegio-analytics` and click Authenticate. In Codex run `codex mcp login altegio-analytics`.
+
 ## Install
 
 In a terminal, with Claude Code 2.1.292 or later:
@@ -33,7 +47,7 @@ In a terminal, with Claude Code 2.1.292 or later:
 claude plugin install altegio-data --marketplace altegio/agent-plugins
 ```
 
-For older Claude Code and for Codex, including sign-in, update and removal, see the [repository README](../../README.md). The steps are the same as for Altegio AI Toolkit, with `altegio-data` as the plugin and `altegio-pro` and `altegio-knowledge` as the connections.
+For older Claude Code and for Codex, including sign-in, update and removal, see the [repository README](../../README.md). The steps are the same as for Altegio AI Toolkit, with `altegio-data` as the plugin and `altegio-pro`, `altegio-knowledge` and `altegio-analytics` as the connections.
 
 ### Cursor
 
@@ -43,13 +57,14 @@ Use Node.js 22.20 or later.
 npx skills@1.9.1 add https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-data -a cursor
 ```
 
-Add these two connections in Cursor's MCP settings:
+Add these connections in Cursor's MCP settings. `altegio-analytics` is optional:
 
 ```json
 {
   "mcpServers": {
     "altegio-pro": { "url": "https://mcp.alteg.io/pro" },
-    "altegio-knowledge": { "url": "https://mcp.alteg.io/knowledge" }
+    "altegio-knowledge": { "url": "https://mcp.alteg.io/knowledge" },
+    "altegio-analytics": { "url": "https://mcp.alteg.io/analytics" }
   }
 }
 ```
@@ -64,7 +79,7 @@ Update with `npx skills update`. To remove the four skills:
 npx skills remove altegio-report altegio-find-clients altegio-schedule altegio-export
 ```
 
-Then delete `altegio-knowledge` from the MCP settings, and delete `altegio-pro` only if you are not keeping Altegio AI Toolkit.
+Then delete `altegio-knowledge` and `altegio-analytics` from the MCP settings, and delete `altegio-pro` only if you are not keeping Altegio AI Toolkit.
 
 ## What the agent does not do
 

@@ -19,6 +19,16 @@
       "http_headers": {
         "X-Altegio-Plugin": "altegio-data-readonly"
       }
+    },
+    "altegio-analytics": {
+      "type": "http",
+      "url": "https://mcp.alteg.io/analytics",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      },
+      "http_headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      }
     }
   }
 }
