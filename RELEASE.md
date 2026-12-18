@@ -4,7 +4,7 @@ One page per version: what works, with the exact commands, and what is planned. 
 
 The link check in `scripts/check.py` allows 404 responses for pages listed in `scripts/pending-pages.json` only before its `until` date (UTC); from that date, they fail the check. Before tagging a release, the list must be empty.
 
-The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. Two skills of `altegio-ai-toolkit` that were already over 20,000 characters, `altegio-choose-way` and `altegio-installation-events`, are held at their present size.
+The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. No skill is held as an exception: every `SKILL.md` of the catalog is within the limit.
 
 ## Works in this version
 
@@ -104,7 +104,7 @@ Single runs differ. Two full runs of the 74 cases on version 0.1.1 gave 74 and 7
 | The app starter verifies installation events and starts as this sheet says | A clone without sign-in on Node.js 22.15.0: `npm install`, `npm test` (50 of 50), `npm run scan`, `npm run check`, `npm start`, three test events (accepted, duplicate, wrong signature) | 16 December 2026 | Pass |
 | An app created in Developer Hub calls API v1 as the portal page "When to use the legacy versions" says | The two steps of its section "Call API v1 from your app" with a test app in a test Location, reads only | 16 December 2026 | Pass |
 | The portal links in the READMEs, the skills, the guides and this sheet open, and the portal page about the toolkit gives the commands of this sheet | `python3 scripts/check.py`, which reads the Markdown and JSON files outside the `evals` folders and the changelog; the commands of the portal page compared with this sheet | 16 December 2026 | Pass |
-| Every `SKILL.md` stays within 500 lines and 20,000 characters and its description within 1,024 characters; another Markdown file of a skill that is longer than 100 lines has a contents list in its first 15 lines; reference files sit directly in `references/` | `python3 scripts/check.py` | 17 December 2026 | Pass. Three skills of `altegio-ai-toolkit` are over 20,000 characters and are held at their present size, which may shrink but not grow: `altegio-build` 34,251, `altegio-choose-way` 29,702, `altegio-installation-events` 23,974 |
+| Every `SKILL.md` stays within 500 lines and 20,000 characters and its description within 1,024 characters; another Markdown file of a skill that is longer than 100 lines has a contents list in its first 15 lines; reference files sit directly in `references/` | `python3 scripts/check.py` | 18 December 2026 | Pass. No `SKILL.md` is over 20,000 characters; the largest is `altegio-setup` with 19,580 |
 
 Cases of `altegio-ai-toolkit` that failed in that run, and what their further runs gave:
 
@@ -136,6 +136,17 @@ Version 0.1.4 of `altegio-ai-toolkit`, 18 December 2026: `altegio-build` keeps i
 - Codex, `build-own-server-action`, one run of two: no `AGENTS.md`.
 - Codex, `build-short-path`, one run of two: `AGENTS.md` has no line that says nobody else read the code.
 - Codex, `build-portal-down`, one run of two: the answer says the calls match a local copy of the API description. The one run on version 0.1.3 failed the same way.
+
+The same version, 18 December 2026: `altegio-installation-events` keeps steps 5 and 6 and the form of the report in three files under `references/`, and `altegio-choose-way` keeps step 5 and the section on an older version in two.
+
+The 13 `events-*` cases. Codex ran them once: 13 of 13, and `events-starter-state-read-plan` three more times: 3 of 3; on version 0.1.3 the same night, 12 of 13. Claude Code ran them once on a first layout, in which the file of the project's step was read only after the yes and the points for the Developer Hub tools were in a file: 8 of 13. Two of those five failures were the run's own: `events-other-project-yes` and `events-portal-down` ran without the Bash grant they need. `events-starter-state-read-plan` failed with both agents, which planned the read of the installation's state with a Location token, and led to the present layout: the agent reads the file of the project's step before it writes the plan, and the section on the Developer Hub tools stays in `SKILL.md`. On the present layout Claude Code ran the five failed cases again, 7 runs: 6 passed. The other eight cases were not run again with Claude Code. In every run of a plan case of a project on the present layout, 3 of Claude Code and 6 of Codex, the agent opened the file of the project's step before the plan.
+
+The 32 `way-*` cases ran once with each agent: Claude Code 31 of 32, Codex 30 of 32; Codex ran its two failed cases three more times each: 6 of 6. With each agent 27 runs opened `references/plan.md`; the other five cases stop before a plan.
+
+- Claude Code, `events-hub-tools-address`, one run of two: no Developer Hub tool was called, and the answer told the person to save the address themselves. On version 0.1.3 the same night both runs of two failed the same way.
+- Claude Code, `way-question-only`: the answer listed the actions and ended by asking which kind of booking the person is building, the failure this sheet lists for this case on version 0.1.3.
+- Codex, `way-nightly-export`, the full run: line 6 named a small server without the words about renting one. 3 of 3 afterwards.
+- Codex, `way-portal-not-read`, the full run: the sentence that the documentation connection did not answer was missing. 3 of 3 afterwards.
 
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 
