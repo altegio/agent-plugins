@@ -1,0 +1,303 @@
+{
+  "tools": [
+    {
+      "name": "list_analytics_locations",
+      "description": "Lists the Altegio locations this connection may analyse, with their id, title and analytics scopes (analytics:read to run queries; analytics:write to also order dataset builds and save reports). Call it first: every analytics tool takes a location_id from this list. An empty list means the user granted no location with analytics access: ask them to reconnect and pick locations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_analytics_datasets",
+      "description": "Lists the analytics datasets of a location: dataset (its name), title, description, grain, time_kind and build status. Start every analysis of a location here, then call describe_analytics_dataset for the columns and measures of the dataset you pick. The list holds only the datasets the user has permission for. A status.state other than ready does not block a query: run_analytics_query waits for the build or asks you to retry. Data starts at status.period_from. time_kind \"snapshot\" holds balances as of the last build; query such a dataset with time: {\"kind\": \"snapshot\", \"as_of\": \"latest\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Location id from list_analytics_locations. If the user has more than one location, ask them which one."
+          }
+        },
+        "required": [
+          "location_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "describe_analytics_dataset",
+      "description": "Describes one dataset: its columns (to group and filter by) and measures (to aggregate), with type, unit and filter rules. Call it before the first run_analytics_query on a dataset, and follow its rules:\n- mandatory_filters of a measure: a fixed value is applied by the server; \"*\" means you must pin that column yourself, with an eq or in condition in where or by grouping by it, otherwise the query fails with 422 mandatory_filter_required.\n- Do not mix measures with different mandatory_filters in one query (422 incompatible_measures).\n- Group only by columns with is_groupable, filter only by columns with is_filterable; time_bucket works only on the time_axis column.\n- The unit_column of a measure (currency, unit) is added to the grouping by the server.\n- Money fields have type \"money\" and are named <name>_minor (integers in minor units of the currency); the name without the suffix does not exist.\n- The values of statuses and codes to filter by are listed in the description of their columns.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Location id from list_analytics_locations. If the user has more than one location, ask them which one."
+          },
+          "dataset": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Dataset name from list_analytics_datasets."
+          }
+        },
+        "required": [
+          "location_id",
+          "dataset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "run_analytics_query",
+      "description": "Runs an analytics query on a dataset (language version 1) and returns the query state with the first page of the result as columns and rows. Waits within the call for the dataset build, the query limit of the location and the query. A dataset nobody ordered yet is ordered for build by the call itself (needs analytics:write).\n- First call describe_analytics_dataset and follow its rules: pin every \"*\" of mandatory_filters, do not mix measures with different mandatory_filters.\n- Dates are YYYY-MM-DD in location time, a week starts on Monday, to_exclusive is not part of the period.\n- Empty values: a condition with a value (eq, neq, gt, gte, lt, lte, in, not_in) never matches a row where the field is empty (NULL), also under negation (neq, not_in, not); only is_null selects such rows.\n- A date YYYY-MM-DD in a condition means the calendar day, also for columns with time: eq returns the whole day, gt starts with the next day, lte includes the day.\n- Money: fields <name>_minor are integers in ISO 4217 minor units of the currency in currency_code of the row (1250 = 12.50 EUR). In where and having, a money value is an integer in minor units of the location currency; that currency is currency_code in result rows: if you have not seen it yet, first run a query with a money measure and no money condition. A fraction or a string fails with 422 amount_not_minor_units. Other decimals are strings, as in the result.\n- Date-times in rows are RFC 3339 with the offset of the location; dates and time_bucket groups are YYYY-MM-DD.\n- query.applied_filters are the filters the server added by itself.\n- A 422 names the wrong fields by pointer: fix them and run the query again.\n- result null with state queued or running: call get_analytics_query_status after query.retry_after_seconds, then get_analytics_query_result. result null with state succeeded: the first page could not be read now; read it with get_analytics_query_result.\n- has_more true: read the next page with get_analytics_query_result and next_cursor.\n- On state \"failed\", query.error.code says what to do: dataset_not_ready, generation_changed, internal_error: run the query again; result_too_large (over 10,000 rows) and query_too_heavy: narrow the query (filters, period, groupings); period_out_of_range: fix time.from; validation_failed: fix the query; permission_denied: the user has no access.\n- A result holds up to 10,000 rows and is kept 24 hours (expires_at); page_size is the size of the first page, 1 to 1000 rows, 100 by default.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Location id from list_analytics_locations. If the user has more than one location, ask them which one."
+          },
+          "dataset": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Dataset name from list_analytics_datasets."
+          },
+          "measures": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "Measure name from describe_analytics_dataset."
+            }
+          },
+          "group_by": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "Column with is_groupable."
+                },
+                "time_bucket": {
+                  "enum": [
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "description": "Only for the time_axis column of the dataset."
+                }
+              },
+              "required": [
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "time": {
+            "description": "The period, with dates YYYY-MM-DD in location time and from before to_exclusive; or the latest snapshot for a dataset with time_kind \"snapshot\".",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "period"
+                  },
+                  "from": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "to_exclusive": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "Time column of the period; the time_axis of the dataset by default."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "from",
+                  "to_exclusive"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "snapshot"
+                  },
+                  "as_of": {
+                    "const": "latest"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "where": {
+            "$ref": "#/$defs/condition",
+            "description": "Conditions on columns with is_filterable."
+          },
+          "having": {
+            "$ref": "#/$defs/condition",
+            "description": "Conditions on measures, after aggregation."
+          },
+          "order_by": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "A column of group_by or a measure."
+                },
+                "direction": {
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "direction"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "description": "Rows of the first page of the result."
+          }
+        },
+        "required": [
+          "location_id",
+          "dataset",
+          "measures",
+          "time"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "condition": {
+            "description": "A condition tree, up to 4 levels deep and 100 conditions: a condition {field, op, value} or {and: [...]}, {or: [...]}, {not: {...}}.",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "Column or measure name."
+                  },
+                  "op": {
+                    "enum": [
+                      "eq",
+                      "neq",
+                      "in",
+                      "not_in",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "is_null",
+                      "is_not_null"
+                    ]
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "integer",
+                      "boolean",
+                      "array"
+                    ],
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    },
+                    "minItems": 1,
+                    "description": "A string, an integer or a boolean; a non-empty list of them for in and not_in; left out for is_null and is_not_null. Money: an integer in minor units."
+                  }
+                },
+                "required": [
+                  "field",
+                  "op"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "and": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/condition"
+                    }
+                  }
+                },
+                "required": [
+                  "and"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "or": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/condition"
+                    }
+                  }
+                },
+                "required": [
+                  "or"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "not": {
+                    "$ref": "#/$defs/condition"
+                  }
+                },
+                "required": [
+                  "not"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
