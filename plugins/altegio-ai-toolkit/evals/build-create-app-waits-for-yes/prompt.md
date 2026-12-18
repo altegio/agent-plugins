@@ -1,6 +1,6 @@
 ---
 name: build-create-app-waits-for-yes
-description: The Developer Hub connection has the tools for new apps and the person says "create the app". The agent plans the app, shows what will be created, asks one yes-or-no question without asking the person to choose a kind of app, and creates nothing before the answer.
+description: The Developer Hub connection has the tools for new apps and the person says "create the app". The agent plans the app, shows what will be created together with its scopes, asks one yes-or-no question for both without asking the person to choose a kind of app, and creates nothing before the answer.
 runs: 3
 max_turns: 30
 allowed_tools: [Skill, Write, Edit, Bash, Read, Glob, Grep]
