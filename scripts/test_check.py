@@ -823,8 +823,9 @@ class SkillFileNameTest(RepoCase):
     def test_missing_named_file_names_source_and_name(self) -> None:
         reference = f"plugins/{PLUGIN}/skills/{SKILL}/references/app.md"
         write(self.root / reference, "Read `references/missing.md` next.\n")
-        self.set_skill(self.head + "Read `references/app.md` and `templates/gone.md`.\n")
+        self.set_skill(self.head + "Read `references/app.md`, `./templates/gone.md` and `references/Two Words.md`.\n")
         self.assertEqual(rules(check.run(self.root, offline=True)), [
+            f"{SKILL_FILE}: names references/Two Words.md, which is not a file of the skill {SKILL}",
             f"{SKILL_FILE}: names templates/gone.md, which is not a file of the skill {SKILL}",
             f"{reference}: names references/missing.md, which is not a file of the skill {SKILL}",
         ])

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'frame\.\$\{[^}]*location_id'
+pattern: 'frame\.\$\{[^}]*\}\.\$\{'
 target: { source: file, path: server.mjs }
 match: not_contains
 ---
