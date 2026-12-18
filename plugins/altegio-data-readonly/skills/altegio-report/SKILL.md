@@ -1,6 +1,6 @@
 ---
 name: altegio-report
-description: Use for any question about the data of the person's Altegio business that is answered with numbers or a list, such as appointments on a day, revenue, visits or the load of team members. Read it before you call any Altegio data tool for such a request. Answers with the numbers and says where they came from.
+description: Use for any question about the data of the person's Altegio business that is answered with numbers or a list, such as appointments on a day, revenue, visits, how many clients were new, came back or were lost in a period, or the load and scheduled hours of team members. Read it before you call any Altegio data tool for such a request. Answers with the numbers and says where they came from.
 ---
 
 # Report from Altegio data
@@ -37,7 +37,7 @@ description: Use for any question about the data of the person's Altegio busines
 The same word is counted by different rules in different reports. Take the report from the table below, so the number matches the Analytics screen, and say what is in it.
 
 - You have the report builder when your tools include `list_analytics_locations`, `list_analytics_datasets`, `describe_analytics_dataset` and `run_analytics_query`, whatever their connection is called. If you have them and `list_analytics_locations` returns the Location, read `references/constructor-crosswalk.md` before you answer. For the questions it marks "Report builder" in the "Default" column, and for its "Ask" lines, it replaces the row of the table below. For everything else, and when you do not have these tools or they do not return the Location, use the table below.
-- Do not ask what to count. Answer with the number. Before the `Source:` line add one line that starts with "This counts" and says what is in the number and what is not.
+- Do not ask what to count. Answer with the number. Before the `Source:` line add one line that starts with "This counts" and says what is in the number and what is not. Write it in the language of the person's question, as the rest of the answer; the lines quoted in this skill are in English.
 - Ask what to count only when the last column says so: then the choice changes the whole report. Ask one question with both options in plain words and end your turn. The question "Which Location do you mean?" from "Before you read data" stays.
 - If the person says what to include, such as "with no-shows" or "without memberships", do that. If no report can cut the number that way, say so, give the closest number and say how it differs.
 - Do not add, subtract or divide numbers from different reports, except where this section tells you to.
