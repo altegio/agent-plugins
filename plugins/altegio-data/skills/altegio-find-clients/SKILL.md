@@ -1,6 +1,6 @@
 ---
 name: altegio-find-clients
-description: Use when the person asks to find the clients of their Altegio business that match a condition, or how many match it, such as no visit since a date, spend, number of visits, tags or birthday. How many clients were new, came back or were lost in a period is a report number: use altegio-report for it. Read it before you call any Altegio data tool for such a request. Gives the count and the first of the list, without contacts unless asked.
+description: "Use when the person asks to find the clients of their Altegio business that match a condition, or how many match it, such as no visit since a date, spend, number of visits, tags or birthday. How many clients were new, came back or were lost in a period is a report number: use altegio-report for it. Read it before you call any Altegio data tool for such a request. Gives the count and the first of the list, without contacts unless asked."
 ---
 
 # Find clients in Altegio data
