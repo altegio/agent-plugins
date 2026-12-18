@@ -149,7 +149,7 @@
     },
     {
       "name": "integrations_hub_v3_get_app",
-      "description": "Get one v3 marketplace application: scopes, webhook and setup addresses, install link, OAuth client without its secret, readiness and publication status. developer_hub_url is the application page in the Developer Hub, where the OAuth client secret is issued.",
+      "description": "Get one v3 marketplace application: scopes, webhook and setup addresses, install link, OAuth client without its secret, readiness and publication status. developer_hub_url opens the Installation token tab of the application in the Developer Hub, where the OAuth client secret is issued and the webhook secret is shown and reissued; this server never returns either secret.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
