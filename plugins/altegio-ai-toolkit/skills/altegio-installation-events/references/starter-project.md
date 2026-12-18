@@ -1,6 +1,6 @@
 # Step 5. Starter project
 
-Part of the skill `altegio-installation-events`. Read it after the person says yes to the plan when the project is a starter project.
+Part of the skill `altegio-installation-events`. Read it before you write the plan for a starter project, and follow it after the person says yes.
 
 Change only `src/app/handlers.ts`, tests for that behavior and `docs/installation-events.md` (step 8); if the behavior needs an Altegio API call, you may also add a helper in `src/platform/` and its test, naming both files in line 1 of the plan. Never change `src/signatures.ts`, `src/state.ts`, `src/server.ts` or `src/store/`. Do not rewrite intake, signature verification, state or storage.
 

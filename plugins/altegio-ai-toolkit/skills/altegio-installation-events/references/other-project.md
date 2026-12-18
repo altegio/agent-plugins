@@ -1,6 +1,6 @@
 # Step 6. Other project
 
-Part of the skill `altegio-installation-events`. Read it after the person says yes to the plan for any project other than the starter.
+Part of the skill `altegio-installation-events`. Read it before you write the plan for any project other than the starter, and follow it after the person says yes.
 
 Write the receiver in the project's language, using the portal example and the approved file names. Write and run a self-test too, then write `docs/installation-events.md` using step 8, also when the portal was unavailable. The receiver has five duties:
 

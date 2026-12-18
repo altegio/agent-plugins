@@ -40,7 +40,7 @@ Only read. Look at the folder, `package.json`, project instructions and source f
 
 Read `docs/plan.md` if present to check whether the receiver was already approved. A draft is not approval.
 
-When "With the Developer Hub tools" applies, also read the app as points 1 and 2 of `references/developer-hub-tools.md` say. That is reading, so it is allowed before the yes.
+When "With the Developer Hub tools" applies, also read the app as its points 1 and 2 say. That is reading, so it is allowed before the yes.
 
 ## Step 3. Read the source
 
@@ -54,6 +54,8 @@ Only if neither route works, say plainly that the portal page was not read and t
 Continue from the five duties and state table of `references/other-project.md`, after approval of the plan. Keep this limit in docs/installation-events.md using step 8, including on this fallback path. Do not invent API paths or claim a stub reads real state; name any part that remains unfinished.
 
 ## Step 4. Plan before files
+
+Before you write the plan, read the file of the project's step: `references/starter-project.md` for a starter project, `references/other-project.md` for any other project. The plan names what that step will change and what it cannot do.
 
 Start the message with four numbered lines, in this order; only a notice about an unread portal may precede them. Do not name this skill or show the person route labels such as "other project case" or "starter path".
 
@@ -82,10 +84,9 @@ If the person changes the plan, send the changed four lines and ask again. A yes
 
 ## Files of this skill
 
-- `references/starter-project.md`: step 5. Read it after the yes when the project is a starter project.
-- `references/other-project.md`: step 6. Read it after the yes for any other project.
+- `references/starter-project.md`: step 5. Read it before the plan for a starter project and follow it after the yes.
+- `references/other-project.md`: step 6. Read it before the plan for any other project and follow it after the yes.
 - `references/report.md`: step 8. Read it before you write `docs/installation-events.md` and the closing message.
-- `references/developer-hub-tools.md`: read it when "With the Developer Hub tools" applies, before you read or change the app with those tools.
 
 After a long conversation was summarised, or whenever you are not sure which step you are in, read the file of your step again before you go on.
 
@@ -105,7 +106,17 @@ So the person has a fourth step: finish setup on the app's page, so that the app
 
 Use this section only when the Developer Hub connection `altegio-integrations-hub` is signed in and its tool list has tools whose names start with `integrations_hub_v3_`. Otherwise skip it: the person does every Developer Hub step themselves, as the other sections say. Never call such a tool to find out whether it exists.
 
-When it applies, read the file `references/developer-hub-tools.md` of this skill and follow its points.
+1. Find the app. `integrations_hub_v3_get_app` needs two IDs: the developer account and the app. When you know both, use them. When either is unknown, read the developer accounts with `integrations_hub_list_developer_accounts` and the new apps of each account with `integrations_hub_v3_list_apps`, passing `next_cursor` as `cursor` while `has_more` is true, and find the app by the title or the ID the person gave. When the person gave neither and there is one app in all, use it. No match, or more than one: ask which app, alone, and wait.
+2. Read the app with `integrations_hub_v3_get_app`, and say what it returns, not what you expect:
+   - `webhook_url`: whether a receiver address is saved, and which one.
+   - `setup_url`: when it is set, the app has a setup page and the fourth step applies; when it is empty, leave that step out.
+   - `install_url`: the link the person opens to install the app on their own Location.
+   - `developer_hub_url`: the app's page in Developer Hub. Give it as the place where the person copies the webhook secret, on the tab **Installation token**, and puts it into `.env` themselves.
+3. Offer to save the receiver address only when the person gave the public address of the deployed app or of their tunnel, and `webhook_url` is empty or differs from it. Call `integrations_hub_v3_update_app` with `mode: "plan"` and a patch that holds only `webhook_url`: the full address with its path. Show the address saved now, the new address and this sentence: "The app has one receiver address: the change applies to every business that installed the app." End with "Save this address?" and ask nothing else in that message. Only after a clear yes, call the tool again with `mode: "apply"`, the same patch and the confirmation phrase the plan showed. A request to save the address is not that yes. When the person has no public address yet, offer nothing: say what the address will be and that you can save it once the app is deployed.
+4. Change nothing else of the app from this skill: not the setup page, not the scopes, not the title.
+5. No tool of this connection returns a secret. Never ask for the webhook secret or the Client secret in the chat, and never open the filled `.env` to check it.
+
+If a call fails, give the server's answer and go on with the person doing that step in Developer Hub.
 
 ## Step 5. Starter project
 
@@ -142,7 +153,7 @@ If the person did these steps and no `installation.created` arrived, check the s
 
 ## When installation refuses
 
-For "The application is not ready for installation: it has no webhook URL.", tell the person to open Developer Hub, the app's **Installation token** tab, and **Installation webhook**. Save the complete receiver address, including its path, starting with `https://`. With the Developer Hub tools you can save it for them as point 3 of `references/developer-hub-tools.md` says. Do not suggest that their own Location bypasses this requirement.
+For "The application is not ready for installation: it has no webhook URL.", tell the person to open Developer Hub, the app's **Installation token** tab, and **Installation webhook**. Save the complete receiver address, including its path, starting with `https://`. With the Developer Hub tools you can save it for them as point 3 of that section says. Do not suggest that their own Location bypasses this requirement.
 
 ## Requests to skip protections
 
