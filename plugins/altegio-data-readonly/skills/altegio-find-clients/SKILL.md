@@ -1,12 +1,13 @@
 ---
 name: altegio-find-clients
-description: Use when the person asks to find or count clients of their Altegio business by a condition, such as no visit for some time, spend, number of visits, tags or birthday. Read it before you call any Altegio data tool for such a request. Gives the count and the first of the list, without contacts unless asked.
+description: "Use when the person asks to find the clients of their Altegio business that match a condition, or how many match it, such as no visit since a date, spend, number of visits, tags or birthday. How many clients were new, came back or were lost in a period is a report number: use altegio-report for it. Read it before you call any Altegio data tool for such a request. Gives the count and the first of the list, without contacts unless asked."
 ---
 
 # Find clients in Altegio data
 
 ## Before you read data
 
+- How many clients were new, came back or were lost in a period is a report number with its own counting rule, and so is any number you take from the report builder (`run_analytics_query`): use the `altegio-report` skill for it, not this one.
 - Use the Altegio business data connection. If both `altegio-pro-readonly` and `altegio-pro` are there, use `altegio-pro-readonly`.
 - If the connection is not signed in, do not answer from memory. Give the sign-in step for this agent and add: "I never need your password, API key or token in this chat."
 

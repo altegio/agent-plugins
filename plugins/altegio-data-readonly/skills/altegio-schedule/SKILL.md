@@ -7,6 +7,7 @@ description: Use for any question about work schedules or free time in the perso
 
 ## Before you read data
 
+- Total scheduled hours of the team for a period, and any number you take from the report builder (`run_analytics_query`), are report numbers with their own counting rules: use the `altegio-report` skill for them, not this one.
 - Use the Altegio business data connection. If both `altegio-pro-readonly` and `altegio-pro` are there, use `altegio-pro-readonly`.
 - If the connection is not signed in, do not answer from memory. Give the sign-in step for this agent and add: "I never need your password, API key or token in this chat."
 
