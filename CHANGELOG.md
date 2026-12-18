@@ -2,6 +2,14 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-data-readonly 0.2.3 and altegio-data 0.2.3 — 18 December 2026
+
+- Questions about how many clients were lost, new or came back in a period now go to `altegio-report`: its description names them, and the description of `altegio-find-clients` sends them there. Before, with the report builder as the only data connection, the agent took `altegio-find-clients` for "how many clients did we lose", did not read the counting rules of the report builder and answered with numbers of return cohorts. On live data that answer was wrong in 6 runs of 6; with this change the number was right in 8 runs of 8.
+- `altegio-find-clients` and `altegio-schedule` hand report numbers over to `altegio-report`: how many clients were new, came back or were lost in a period, the total scheduled hours of the team, and any number taken from the report builder.
+- The "Lost clients" row of `references/constructor-crosswalk.md` gives the recipe first: `lost_clients_count` with a filter on `client_lost_at_local` for the period, and a query period that starts at the dataset's `period_from`. It tells the agent not to state the length of the lost-client threshold: it is the Location's own setting, and the report builder does not return it.
+- The same file says to give no total of units across products for `product_quantity_sum` of `service_product_lines`: products are counted in different units, so the units are given by product or by unit.
+- `altegio-report` asks for the line that starts with "This counts" to be written in the language of the person's question.
+
 ## altegio-ai-toolkit 0.1.4 — 18 December 2026
 
 - `altegio-build/SKILL.md` went from 34,251 to 10,323 characters. It keeps what holds for the whole task: the rules, the answer to a secret sent in the chat, the start, the choice of the path, and the rules for calls to Altegio and for the program's settings. The steps of each path moved into files the agent reads when it gets there: `references/full-path.md`, `references/short-path.md` and `references/app.md`. Their wording is unchanged, apart from sentences that pointed to a section and now name its file. Claude Code keeps only about the first 20,000 characters of a skill after it summarises a long conversation, so about the last 40% of the old file, the run after "run" and the creation of the app among it, was lost in long sessions.
