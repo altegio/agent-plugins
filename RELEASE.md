@@ -63,11 +63,27 @@ Two more plugins of the same catalog, for people who ask their agent about the d
 Every connection of a data plugin sends the header `X-Altegio-Plugin` with the name of its plugin, `altegio-data-readonly` or `altegio-data`. After the update from 0.1.0, Claude Code asks for the sign-ins once more; Codex keeps them.
 
 - **Install in Claude Code:** `claude plugin install altegio-data-readonly --marketplace altegio/agent-plugins`, or the same with `altegio-data`. Inside a session: `/plugin marketplace add altegio/agent-plugins`, then `/plugin install altegio-data-readonly@altegio`
-- **Install in Codex:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-data-readonly@altegio`
+- **Install in Codex:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-data-readonly@altegio`, or `codex plugin add altegio-data@altegio`
 - **Install in Cursor:** the commands in the plugin's own README, `plugins/altegio-data-readonly/README.md` or `plugins/altegio-data/README.md`
-- **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`. The report builder, optional: `plugin:altegio-data-readonly:altegio-analytics` in `/mcp`, or `codex mcp login altegio-analytics`. It is in alpha and works only in Locations where Altegio has switched it on; its sign-in grants every Location where the account has the report-builder right, with both rights, "View analytics" and "Manage analytics reports"
+- **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`; with `altegio-data`: `/mcp`, choose `plugin:altegio-data:altegio-pro`, or `codex mcp login altegio-pro`. The report builder, optional: `plugin:altegio-data-readonly:altegio-analytics` in `/mcp`, or `codex mcp login altegio-analytics`. It is in alpha and works only in Locations where Altegio has switched it on; its sign-in grants every Location where the account has the report-builder right, with both rights, "View analytics" and "Manage analytics reports"
 - **First prompt:** `How many appointments did each team member have last week?`
 - **Verified on:** Claude Code 2.1.347 with `altegio-data` and Codex CLI 0.172.0 with `altegio-data-readonly`, 16 December 2026
+
+### Connection only
+
+For a person who wants one Altegio connection in an agent without a plugin. A connection added this way has no skills and does not send the plugin header. Do not add it next to a plugin that already has the same address.
+
+| Name | Address | What it is |
+|---|---|---|
+| `altegio-pro` | `https://mcp.alteg.io/pro` | Business data, reads and changes |
+| `altegio-pro-readonly` | `https://mcp.alteg.io/pro/readonly` | Business data, read only |
+| `altegio-knowledge` | `https://mcp.alteg.io/knowledge` | The Altegio help center |
+| `altegio-integrations-hub` | `https://mcp.alteg.io/integrations-hub` | Developer Hub |
+| `altegio-analytics` | `https://mcp.alteg.io/analytics` | The report builder, in alpha |
+
+- **Claude Code:** `claude mcp add --transport http <name> <address>`, for example `claude mcp add --transport http altegio-pro-readonly https://mcp.alteg.io/pro/readonly`. The connection is added for the current folder; add `--scope user` to have it in every folder. Then sign in: `/mcp`, choose the name, click Authenticate
+- **Codex:** `codex mcp add <name> --url <address>`, for example `codex mcp add altegio-pro-readonly --url https://mcp.alteg.io/pro/readonly`. The command opens the sign-in in the browser right away; if it was closed, sign in with `codex mcp login <name>`
+- **Verified on:** Claude Code 2.1.352 and Codex CLI 0.172.0 in empty profiles, 18 December 2026, with `altegio-knowledge`: the add command adds the connection, and `claude mcp get` and `codex mcp list` show it with its address. Sign-in in Claude Code was not run
 
 ### App starter
 
