@@ -2,6 +2,17 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-data-readonly 0.3.0 and altegio-data 0.3.0 — 18 December 2026
+
+- Both plugins carry a third connection, `altegio-analytics`, the report builder at `https://mcp.alteg.io/analytics`, so that one plugin gives Altegio Pro, the help center and the report builder. `altegio-report` already uses the report builder for the numbers Altegio Pro does not have and falls back to Altegio Pro without it. The connection is optional, with its own sign-in in the browser.
+- The report builder is in alpha: it works only in Locations where Altegio has switched it on. Its sign-in grants every Location where the account has the report-builder right, always with both rights, "View analytics" and "Manage analytics reports"; the person cannot pick Locations or rights. It never changes business data; with the second right it can order a dataset build and save, rename or delete the saved reports of a Location. The read-only promise of `altegio-data-readonly` now says what it covers: business data, and the Altegio Pro connection.
+- The skills are unchanged.
+- Eval runs on canned answers, Claude Code with Sonnet, against 0.2.4. `altegio-data-readonly`, 30 cases once: 28 of 30, as in 0.2.4. `goods-from-report-builder` failed once because the agent sent a malformed query filter, and passed 3 runs of 3 after. `schedule-free-saturday` failed once because the judge failed a right answer, and passed 3 runs of 3 after. In the cases without canned answers for the report builder the agent gets no tools from it, and it neither looked for it nor mentioned it. `altegio-data`: 1 of 1.
+- Four graders of the report-builder cases now name the tool as the plugin's connection serves it. Three of them require that no report-builder query was run: under the old name they would always have passed.
+- A new case, `report-builder-switched-off-for-location`: the report builder lists the Location and refuses every other request for it. The agent answered the goods question from Altegio Pro in 12 runs of 12, with no request to reconnect or try again. In the first 6 runs the judged grader failed 2 of those answers; it was reworded, and the next 6 runs passed every grader.
+- With a real Claude Code (2.1.352, headless) and the report builder connection not signed in, the agent got no tools from it, and five report questions were answered as without the connection.
+- Not covered: the interactive Claude Code client with the report builder not signed in, where the connection shows sign-in tools; Altegio Pro and the report builder together on live data.
+
 ## altegio-data-readonly 0.2.4 and altegio-data 0.2.4 — 18 December 2026
 
 - With Altegio Pro and the report builder connected together, the agent sometimes answered from the Altegio Pro table without asking the report builder whether it has the Location. On canned answers it skipped that check in 5 runs of 26, and in 3 of them the answer was a different number, or a number where the skill asks a question. `altegio-report` now tells the agent, in "Before you read data", to call `list_analytics_locations` before it chooses a report. With this change 0 runs of 26 skipped the check.
