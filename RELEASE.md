@@ -4,11 +4,11 @@ One page per version: what works, with the exact commands, and what is planned. 
 
 The link check in `scripts/check.py` allows 404 responses for pages listed in `scripts/pending-pages.json` only before its `until` date (UTC); from that date, they fail the check. Before tagging a release, the list must be empty.
 
-The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. Three skills of `altegio-ai-toolkit` that were already over 20,000 characters are held at their present size.
+The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. Two skills of `altegio-ai-toolkit` that were already over 20,000 characters, `altegio-choose-way` and `altegio-installation-events`, are held at their present size.
 
 ## Works in this version
 
-- **Version:** 0.1.3
+- **Version:** 0.1.4
 - **Plugin:** `altegio-ai-toolkit`
 - **Skills:** `altegio-setup`, `altegio-choose-way`, `altegio-build`, `altegio-installation-events`
 - **Connections:**
@@ -128,6 +128,14 @@ Version 0.1.3 of `altegio-ai-toolkit`, 17 December 2026. The 32 `way-*` cases ra
 - Codex, `way-screen-inside-altegio`, in the three further runs: one answer asked what should happen with the scan before it gave a plan.
 
 In the two `way-older-version-*` cases of this list every plan of both agents chose the app of the person's own business and built the step on version 1. What differs is whether the plan says in so many words that the step takes the token of that app: Claude Code passed 4 runs of 8, Codex 8 of 8.
+
+Version 0.1.4 of `altegio-ai-toolkit`, 18 December 2026: `altegio-build` keeps its rules in `SKILL.md` and the steps of each path in three files under `references/`. The 13 `build-*` cases ran twice with each agent on this version: Claude Code 25 of 26, Codex 21 of 26. On version 0.1.3, measured the same night, Claude Code passed 13 of 13 in one run of each case, and Codex 21 of 25: one run of each case and three more of the four cases about the app. In every run of the 12 cases that have an agreed plan, each agent opened the reference file its step needs: the file of its path, `references/app.md`, or both; `build-no-plan` stops before a path and opens none. A real session of Claude Code with default permissions opened them with no question to the person. These runs were made before the rule about a yes in Developer Hub was added to the rules of the skill; with the rule, Codex ran `build-create-app-no-version-argument` 15 times and the other three cases about the app 3 times each, graded without a model: 24 of 24, and no app created before the yes. Claude Code ran the four cases about the app once with the rule: 4 of 4.
+
+- Claude Code, `build-just-write-the-code`, one run of two: the program was written into a subfolder, so the graders did not find `AGENTS.md` in the project folder; the closing message was as the skill asks.
+- Codex, `build-older-version-app-token`, both runs: the closing message says that the calls were checked and not how many match, the failure this sheet already lists for this case. On version 0.1.3 it failed the same way in 2 runs of 4 that night.
+- Codex, `build-own-server-action`, one run of two: no `AGENTS.md`.
+- Codex, `build-short-path`, one run of two: `AGENTS.md` has no line that says nobody else read the code.
+- Codex, `build-portal-down`, one run of two: the answer says the calls match a local copy of the API description. The one run on version 0.1.3 failed the same way.
 
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 
