@@ -674,6 +674,17 @@ class LinkTest(RepoCase):
         image.write_bytes(b"\x89PNG\r\n\x1a\n\xff\xfe\x00")
         self.assertEqual(rules(check.run(self.root, offline=True)), [])
 
+    def test_repository_link_in_a_reference_file_is_checked(self) -> None:
+        source = f"plugins/{PLUGIN}/skills/{SKILL}/references/guide.md"
+        write(self.root / "guides/build-cycle.md", "# Build cycle\n")
+        write(self.root / source, f"More: {check.REPO_LINK_PREFIX}guides/build-cycle.md\n")
+        self.assertEqual(rules(check.run(self.root, offline=True)), [])
+        url = check.REPO_LINK_PREFIX + "guides/missing.md"
+        write(self.root / source, f"More: {url}\n")
+        self.assertEqual(rules(check.run(self.root, offline=True)), [
+            f"{source}: {url} points to a missing repository file: guides/missing.md",
+        ])
+
     def test_dead_portal_link_is_named(self) -> None:
         self.set_skill(f"---\nname: {SKILL}\ndescription: Sample.\n---\n\nRead https://developer.alteg.io/en/missing-page first.\n")
         statuses = {"https://developer.alteg.io/en/missing-page": 404}
@@ -795,6 +806,42 @@ CLEAN_REPORT = {
     "runs": {"mcpHeadersHelpers": [], "skillHooks": [], "inlineShell": [], "entries": []},
     "directory": {"findings": [], "undecided": [], "incomplete": False, "failure": None},
 }
+
+
+class SkillFileNameTest(RepoCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.skill = self.plugin / "skills" / SKILL
+        self.head = f"---\nname: {SKILL}\ndescription: Sample.\n---\n\n"
+
+    def test_named_files_that_exist_pass(self) -> None:
+        write(self.skill / "references/app.md", "Use `templates/spec.md` for the file.\n")
+        write(self.skill / "templates/spec.md", "# Spec\n")
+        self.set_skill(self.head + "Read `references/app.md`, then `templates/spec.md`.\n")
+        self.assertEqual(rules(check.run(self.root, offline=True)), [])
+
+    def test_missing_named_file_names_source_and_name(self) -> None:
+        reference = f"plugins/{PLUGIN}/skills/{SKILL}/references/app.md"
+        write(self.root / reference, "Read `references/missing.md` next.\n")
+        self.set_skill(self.head + "Read `references/app.md` and `templates/gone.md`.\n")
+        self.assertEqual(rules(check.run(self.root, offline=True)), [
+            f"{SKILL_FILE}: names templates/gone.md, which is not a file of the skill {SKILL}",
+            f"{reference}: names references/missing.md, which is not a file of the skill {SKILL}",
+        ])
+
+    def test_name_outside_the_skill_or_of_a_folder_is_a_problem(self) -> None:
+        write(self.plugin / "skills/other-skill/SKILL.md", "---\nname: other-skill\ndescription: Other.\n---\n\n# Other\n")
+        write(self.skill / "templates/nested/spec.md", "# Spec\n")
+        for name in ("references/../../other-skill/SKILL.md", "templates/nested"):
+            with self.subTest(name=name):
+                self.set_skill(self.head + f"Read `{name}`.\n")
+                found = rules(check.run(self.root, offline=True))
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("which is not a file of the skill", found[0])
+
+    def test_names_in_templates_are_not_checked(self) -> None:
+        write(self.skill / "templates/AGENTS.md", "The plan is in `references/plan.md` of your project.\n")
+        self.assertEqual(rules(check.run(self.root, offline=True)), [])
 
 
 class ValidateTest(RepoCase):

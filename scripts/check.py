@@ -100,6 +100,7 @@ PORTAL_LINK = re.compile(r"https?://developer\.alteg\.io(?![A-Za-z0-9-]|\.[A-Za-
 REPO_LINK_PREFIX = "https://github.com/altegio/agent-plugins/blob/main/"
 REPO_LINK = re.compile(r"https://github\.com/altegio/agent-plugins/(?:blob|tree)/[A-Za-z0-9._-]+/[^\s\"'<>)\]`]+")
 REPO_LINK_HEAD = re.compile(r"^/altegio/agent-plugins/(?:blob|tree)/[^/]+/")
+SKILL_FILE_NAME = re.compile(r"`((?:references|templates)/[^`\s]+)`")
 INLINE_SHELL = re.compile(r"!`[^`\n]+`|^\s*```!", re.MULTILINE)
 BLOCK_MARKERS = {">", "|", ">-", "|-", ">+", "|+"}
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
@@ -658,7 +659,7 @@ def check_repo_links(root: Path) -> list[Problem]:
     """Resolve skill links against this checkout, including files not yet on main.
 
     Covers links to a file or a folder of this repository on any branch (github.com/altegio/agent-plugins/blob/...
-    and .../tree/...) in SKILL.md and in skill templates only; the path is looked up in this checkout. A link ends at
+    and .../tree/...) in SKILL.md and in the reference files and templates of skills; the path is looked up in this checkout. A link ends at
     whitespace, a quote or a closing bracket, and sentence punctuation at its end is dropped, so a file name
     with a bracket in it or a dot at its very end is not supported. The part after "#" is not checked, and
     neither is whether the page is published on main.
@@ -668,7 +669,7 @@ def check_repo_links(root: Path) -> list[Problem]:
         parts = path.relative_to(root).parts
         if len(parts) < 5 or parts[0] != "plugins" or parts[2] != SKILLS_DIR:
             continue
-        if parts[4:] != ("SKILL.md",) and not (len(parts) > 5 and parts[4] == "templates"):
+        if parts[4:] != ("SKILL.md",) and not (len(parts) > 5 and parts[4] in {"templates", REFERENCES_DIR}):
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -690,6 +691,36 @@ def check_repo_links(root: Path) -> list[Problem]:
                 found = False
             if not found and not (target_is_dir(root, name)):
                 problems.append(Problem(rel(root, path), f"{url} points to a missing repository file: {name!r}" if "\x00" in name else f"{url} points to a missing repository file: {name}"))
+    return problems
+
+
+def check_skill_file_names(root: Path) -> list[Problem]:
+    """A file that a skill names by its path in backquotes, such as `references/app.md`, exists in that skill.
+
+    Covers SKILL.md and the reference files of each skill; a name is looked up from the skill's own folder.
+    Templates are not covered: the names in them are files of the person's project.
+    """
+    problems: list[Problem] = []
+    for path in repo_files(root):
+        parts = path.relative_to(root).parts
+        if len(parts) < 5 or parts[0] != "plugins" or parts[2] != SKILLS_DIR:
+            continue
+        if parts[4:] != ("SKILL.md",) and not (len(parts) > 5 and parts[4] == REFERENCES_DIR):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            # check_skills and check_skill_sizes report a file that cannot be read.
+            continue
+        skill = root.joinpath(*parts[:4])
+        for name in sorted(set(SKILL_FILE_NAME.findall(text))):
+            try:
+                target = (skill / name).resolve()
+                found = target.is_relative_to(skill.resolve()) and target.is_file()
+            except (OSError, ValueError):
+                found = False
+            if not found:
+                problems.append(Problem(rel(root, path), f"names {name}, which is not a file of the skill {parts[3]}"))
     return problems
 
 
@@ -870,6 +901,7 @@ def run(root: Path, offline: bool = False, notes: list[str] | None = None) -> li
         ("skill sizes", check_skill_sizes),
         ("editions", check_editions),
         ("repository links", check_repo_links),
+        ("skill file names", check_skill_file_names),
     ]
     if not offline:
         checks += [("claude plugin validate", check_claude_validate), ("links", lambda root: check_links(root, notes=notes))]
