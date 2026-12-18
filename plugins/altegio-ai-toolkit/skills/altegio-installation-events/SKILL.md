@@ -104,7 +104,7 @@ So the person has a fourth step: finish setup on the app's page, so that the app
 
 ## With the Developer Hub tools
 
-Use this section only when the Developer Hub connection `altegio-integrations-hub` is signed in and its tool list has tools whose names start with `integrations_hub_v3_`. Otherwise skip it: the person does every Developer Hub step themselves, as the other sections say. Never call such a tool to find out whether it exists.
+Use this section only when the Developer Hub connection `altegio-integrations-hub` is signed in and its tool list has tools whose names start with `integrations_hub_v3_`. When the list is not in front of you, search your tools for that prefix before you skip this section. Otherwise skip it: the person does every Developer Hub step themselves, as the other sections say. Never call such a tool to find out whether it exists.
 
 1. Find the app. `integrations_hub_v3_get_app` needs two IDs: the developer account and the app. When you know both, use them. When either is unknown, read the developer accounts with `integrations_hub_list_developer_accounts` and the new apps of each account with `integrations_hub_v3_list_apps`, passing `next_cursor` as `cursor` while `has_more` is true, and find the app by the title or the ID the person gave. When the person gave neither and there is one app in all, use it. No match, or more than one: ask which app, alone, and wait.
 2. Read the app with `integrations_hub_v3_get_app`, and say what it returns, not what you expect:
