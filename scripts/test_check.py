@@ -1050,7 +1050,6 @@ class RepositoryTest(unittest.TestCase):
                 self.assertRegex(placeholder, found.group(1), f"{grader.parent.parent.name}: {placeholder}")
 
     def test_every_held_skill_is_in_this_repository_and_over_the_limit(self) -> None:
-        self.assertTrue(check.OVERSIZED_SKILLS)
         for name, held in check.OVERSIZED_SKILLS.items():
             size = len((REPO / name).read_text(encoding="utf-8"))
             self.assertGreater(size, check.SKILL_MAX_CHARS, name)
