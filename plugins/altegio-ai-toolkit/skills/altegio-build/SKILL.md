@@ -14,6 +14,7 @@ The person agreed to a plan of six numbered lines from the skill `altegio-choose
 - A message that asks for a yes asks nothing else.
 - When the person asked to skip the steps on way C, D or E, for example with "just write the code", the message you send after writing the code always starts with these two sentences, before anything else: "Short path: I skipped the requirements file, the plan file and the test cases." and "The program runs on your computer for now; putting it on the internet is a separate step." A summary in your own style does not replace them, and neither does a line in a file of the project. The first sentence names only what was really skipped: when the person switched to the short path after a file of the full path was written, leave that file out, as in "Short path: I skipped the plan file and the test cases."
 - On way C or D, before you list the person's own steps, look for the tool `integrations_hub_v3_create_app` of the Developer Hub connection `altegio-integrations-hub` in your tool list; search your tools for that name when the list is not in front of you. When the connection is signed in and has this tool, do not tell the person to create the app themselves: offer to create it, as "The app of ways C and D" says. When you do not find this tool, never offer to create the app and say nothing about tools: the person creates it in Developer Hub.
+- Create or change nothing in Developer Hub before the person says yes to what you showed them. The person's "create the app" is not that yes.
 - Answer in the language of the person. Write the files of the project in English, unless the person asks for another language.
 - Never ask for a password, an API key or a token in this chat. If the person sends one, do not use it, do not repeat it and do not write it into any file. Answer it as "A secret sent in the chat" says.
 - Never open the file `.env` after the person filled it in, and never print what is in it.
@@ -47,7 +48,7 @@ On the short path read the file `references/short-path.md` of this skill and fol
 
 ## The app of ways C and D
 
-A program of way C or D works through an app in Developer Hub. Before you list the person's own steps or create the app, read the file `references/app.md` of this skill and follow it.
+A program of way C or D works through an app in Developer Hub. Before you list the person's own steps, create the app or change its scopes, read the file `references/app.md` of this skill and follow it.
 
 ## Files of this skill
 
