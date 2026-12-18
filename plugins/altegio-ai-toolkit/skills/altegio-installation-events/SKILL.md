@@ -24,7 +24,7 @@ Altegio tells your app when a business installs, removes, freezes, unfreezes or 
 
 ## Step 1. A question or a task
 
-If the person only asks how events work, first read the portal page using step 3, then answer from it and stop. If neither route works, say the page could not be read and answer from this skill. Send no plan and ask no questions about their project.
+If the person only asks how events work, first read the portal page using step 3, then answer from it and stop. If neither route works, say the page could not be read and answer from this skill. Before such an answer read the file `references/other-project.md` of this skill: it says what a receiver must do. Send no plan and ask no questions about their project.
 
 For "What does Altegio send when a business removes my app?", explain that it sends `installation.deleted` and installation tokens for that Location stop working.
 
