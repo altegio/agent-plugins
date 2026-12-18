@@ -40,7 +40,7 @@ Only read. Look at the folder, `package.json`, project instructions and source f
 
 Read `docs/plan.md` if present to check whether the receiver was already approved. A draft is not approval.
 
-When "With the Developer Hub tools" applies, also read the app as its points 1 and 2 say. That is reading, so it is allowed before the yes.
+When "With the Developer Hub tools" applies, also read the app as points 1 and 2 of `references/developer-hub-tools.md` say. That is reading, so it is allowed before the yes.
 
 ## Step 3. Read the source
 
@@ -51,7 +51,7 @@ For any other project, or a question, first use `altegio-docs` to read "Installa
 Read "What the receiver must do", "Check that it works" and the reference files under "Without an agent". Take the code shape from those files, not from memory. Read the linked API descriptions before writing calls for the installation state and list.
 
 Only if neither route works, say plainly that the portal page was not read and the receiver is not checked against its example. For example: "I could not read the portal. The receiver is not checked against the portal example."
-Continue from the five duties and state table below, after approval of the plan. Keep this limit in docs/installation-events.md using step 8, including on this fallback path. Do not invent API paths or claim a stub reads real state; name any part that remains unfinished.
+Continue from the five duties and state table of `references/other-project.md`, after approval of the plan. Keep this limit in docs/installation-events.md using step 8, including on this fallback path. Do not invent API paths or claim a stub reads real state; name any part that remains unfinished.
 
 ## Step 4. Plan before files
 
@@ -80,6 +80,21 @@ Use `ALTEGIO_WEBHOOK_SECRET` for the webhook secret in both the starter and the 
 
 If the person changes the plan, send the changed four lines and ask again. A yes with a change is not approval of the old plan. After an unchanged yes, continue without asking again.
 
+## Files of this skill
+
+- `references/starter-project.md`: step 5. Read it after the yes when the project is a starter project.
+- `references/other-project.md`: step 6. Read it after the yes for any other project.
+- `references/report.md`: step 8. Read it before you write `docs/installation-events.md` and the closing message.
+- `references/developer-hub-tools.md`: read it when "With the Developer Hub tools" applies, before you read or change the app with those tools.
+
+After a long conversation was summarised, or whenever you are not sure which step you are in, read the file of your step again before you go on.
+
+## A secret sent in the chat
+
+If any message of the person contains a webhook secret, Client secret, password, API key or token, always add this to your answer, whatever else the answer says: "I did not use the secret you sent, and I never need your password, API key or token in this chat. If it is a real one, revoke it: cancel it in the place where it was issued." Never quote the secret back, not even a part of it: call it "the secret you sent".
+
+For a webhook secret, tell the person to replace it in Developer Hub and put the new value in `.env` themselves, under the project's variable name. Restart the app after changing it. Never read the filled file to check their work.
+
 ## An app with a setup page
 
 An app can have a setup page: an address saved in Developer Hub (`setup_url`) where a business finishes setup after it installs the app. Such an app is not live right after installation. The installation stays `pending` until the business finishes setup on that page and the app activates the installation with the API action "Activate a pending installation". Altegio sends `installation.created` only after that. An installation that is still `pending` after 12 hours is deleted, and installing again makes a new one.
@@ -90,67 +105,15 @@ So the person has a fourth step: finish setup on the app's page, so that the app
 
 Use this section only when the Developer Hub connection `altegio-integrations-hub` is signed in and its tool list has tools whose names start with `integrations_hub_v3_`. Otherwise skip it: the person does every Developer Hub step themselves, as the other sections say. Never call such a tool to find out whether it exists.
 
-1. Find the app. `integrations_hub_v3_get_app` needs two IDs: the developer account and the app. When you know both, use them. When either is unknown, read the developer accounts with `integrations_hub_list_developer_accounts` and the new apps of each account with `integrations_hub_v3_list_apps`, passing `next_cursor` as `cursor` while `has_more` is true, and find the app by the title or the ID the person gave. When the person gave neither and there is one app in all, use it. No match, or more than one: ask which app, alone, and wait.
-2. Read the app with `integrations_hub_v3_get_app`, and say what it returns, not what you expect:
-   - `webhook_url`: whether a receiver address is saved, and which one.
-   - `setup_url`: when it is set, the app has a setup page and the fourth step applies; when it is empty, leave that step out.
-   - `install_url`: the link the person opens to install the app on their own Location.
-   - `developer_hub_url`: the app's page in Developer Hub. Give it as the place where the person copies the webhook secret, on the tab **Installation token**, and puts it into `.env` themselves.
-3. Offer to save the receiver address only when the person gave the public address of the deployed app or of their tunnel, and `webhook_url` is empty or differs from it. Call `integrations_hub_v3_update_app` with `mode: "plan"` and a patch that holds only `webhook_url`: the full address with its path. Show the address saved now, the new address and this sentence: "The app has one receiver address: the change applies to every business that installed the app." End with "Save this address?" and ask nothing else in that message. Only after a clear yes, call the tool again with `mode: "apply"`, the same patch and the confirmation phrase the plan showed. A request to save the address is not that yes. When the person has no public address yet, offer nothing: say what the address will be and that you can save it once the app is deployed.
-4. Change nothing else of the app from this skill: not the setup page, not the scopes, not the title.
-5. No tool of this connection returns a secret. Never ask for the webhook secret or the Client secret in the chat, and never open the filled `.env` to check it.
-
-If a call fails, give the server's answer and go on with the person doing that step in Developer Hub.
+When it applies, read the file `references/developer-hub-tools.md` of this skill and follow its points.
 
 ## Step 5. Starter project
 
-Change only `src/app/handlers.ts`, tests for that behavior and `docs/installation-events.md` (step 8); if the behavior needs an Altegio API call, you may also add a helper in `src/platform/` and its test, naming both files in line 1 of the plan. Never change `src/signatures.ts`, `src/state.ts`, `src/server.ts` or `src/store/`. Do not rewrite intake, signature verification, state or storage.
-
-Follow `AGENTS.md` for Location access, tokens and API helpers. For a call that reads or changes business data of the event's Location, use `await getLocationToken()` and pass it to the helper in `src/platform/`, with injected transports in tests. A call about the installation itself, its current state or the list of the app's installations, takes the application token, never a Location token: use the helper that the project's `AGENTS.md` or README names for it. If the project has no such helper, either add one in `src/platform/` that gets the application token as the API description says, and name its file in line 1 of the plan, or say in line 2 that the state read is not done and report that gap. Never read the state with a Location token. Do not rewrite `src/platform/token.ts`. Handlers can run again: use `webhookId` for effects that must not happen twice. Do not infer permission to work from the event type alone.
-
-Run these four commands in this order:
-
-```sh
-npm test
-npm run scan
-npm run --silent check -- --json
-npm run --silent send-test-event -- installation.created --json
-```
-
-Use temporary synthetic settings and a separate local test database as the project describes. Start its local server if the sample command needs it. Never send samples to a real installation database or to Altegio.
-
-If tools or dependencies are missing, do not install them. Report the affected checks as not run. Fix failures in your changes before claiming a pass; do not change protected files to make checks pass.
-
-Read the results, including failed and skipped checks. Do not copy a count from this skill or from the portal. The starter has its own checks and samples.
-
-If the starter lacks a current-state API read or daily reconciliation, report that gap. Do not claim its local state covers lost events and do not rewrite its protected files to close the gap.
+Read the file `references/starter-project.md` of this skill and follow it.
 
 ## Step 6. Other project
 
-Write the receiver in the project's language, using the portal example and the approved file names. Write and run a self-test too, then write `docs/installation-events.md` using step 8, also when the portal was unavailable. The receiver has five duties:
-
-1. Check the signature over the raw body before JSON parsing, and check the attempt time. Refuse an invalid signature or attempt time with `401`.
-2. Save the whole event durably under its `webhook-id` before answering. Repeated delivery and a restart must not lose work or apply its effects twice.
-3. Answer `2xx` within 3 seconds after saving. Do the app's longer work afterwards. A failed save must not get a success answer.
-4. Read the installation's current state and make the app match it. Do not use the event type as the current state: delivery can be late, repeated or out of order.
-5. Once a day, compare saved Locations with the full list of the app's installations so a lost event does not leave the app in the wrong state.
-
-Duties 4 and 5 call Altegio with the application token. Read the token action and both installation actions in the API description before you write these calls. An action can have its own server, and then its address is that server plus the path: `getEndpointInfo` returns only the general server of the API, so for the token action read `definition.paths[path].servers` in `getFullApiDescription`. The address of the token request has no `/api/v3` in it; it is also the `token_endpoint` of the discovery document `https://api.alteg.io/.well-known/oauth-authorization-server`.
-
-| Current state | What the app does |
-|---|---|
-| `active` | Works in this Location |
-| `frozen` | Pauses |
-| `pending` | Waits for setup to finish |
-| `404` `installation_not_found` | Stops and cleans up |
-
-The signature is HMAC-SHA256 of `webhook-id.webhook-timestamp.raw_body`. Decode the part of the webhook secret after `whsec_` from base64 as the key. Compare the `v1,` base64 signature in constant time. Accept attempt times within five minutes of the server clock, not the event's `created_at` time. Read `webhook-id`, `webhook-timestamp` and `webhook-signature` from the request headers; `webhook-timestamp` is Unix time in seconds. The JSON body contains `type`, `created_at`, `data.marketplace_app_id` and `data.location_id`; take the Location from `data.location_id`.
-
-Use the portal's five local requests as the starting self-test: a signed event, its retry, a changed body, a stale attempt and an old event with a fresh attempt. Check saving, duplicate effects and recovery after a failed save or restart too. Use fake installation states to test the table and daily reconciliation without contacting Altegio.
-
-In the same self-test, check the signature computation on the portal's known values: copy its test secret, id, timestamp and body and require the signature given there, never invented values or the person's secret. Check this separately from the attempt-time window because the known timestamp is old. If the portal page was not read, record in `docs/installation-events.md` that the signature code was not checked on Altegio's known values.
-
-After approval, add `.env` to `.gitignore`, keeping existing lines. If `.env` is absent, create blank setting lines only. If it exists, leave it alone and tell the person which line to add. The program loads settings from the environment; never put secret values in code or logs.
+Read the file `references/other-project.md` of this skill and follow it.
 
 ## Step 7. Folder without an app
 
@@ -162,32 +125,7 @@ If they do not want the starter or cannot get it, choose a small app in a suitab
 
 After working on an approved plan, write `docs/installation-events.md` in the person's project. Overwrite it on each run with the current result, even for a small change or when a check failed or could not run. Do not write it before approval or for an answer-only question.
 
-Use the filled example below as a template. Keep its five headings; replace the example's files, counts, limits, setting names and receiver address with the actual results. Write plain words the person can follow. Count only checks actually run; name failures, skips and unrun checks with reasons, and for a receiver outside the starter say whether the known-values check passed in "Checked on this computer". If a check failed or could not run, write "Not finished yet" and what remains. In "What changed", describe unfinished work as unfinished too: do not say a stub reads real state and only disclose the stub later. Never put a secret value or a line copied from `.env` in this file.
-
-```markdown
-## What changed
-Added the installation-event behavior in src/app/handlers.ts and tests in test/app-handlers.test.ts. The receiver already existed.
-
-## Checked on this computer
-4 of 4 local commands passed. No checks failed or were skipped. The sample event was saved and the handler ran once, using a temporary local database.
-
-## Not checked for real
-Delivery from Altegio and the app's response to the real installation state have not been checked. The daily comparison with Altegio's list of installations was not run against Altegio.
-
-## What you still do
-Put the app's ID from Developer Hub in .env as ALTEGIO_APP_ID and the webhook secret as ALTEGIO_WEBHOOK_SECRET yourself. Deploy the app or start a tunnel, then save https://your-app.example/webhooks/altegio in Developer Hub; replace your-app.example with your own host and keep the path. Install the app on your own Location. If your app has a setup page, finish setup there so that the app activates the installation; until then no installation.created comes. Share only the saved event's Location ID and the app's state/action results for the real check, never secrets.
-
-## Who read the code
-Nobody but me has read this code. There was no independent review.
-```
-
-Under "Not checked for real" say what is true for this project about the daily comparison of saved Locations with Altegio's list of installations: when the project has it, name its command or file and say that it was not run against Altegio; when the project has none, say that it has no daily check for missed events. The example shows the first case.
-
-"Checked on this computer" means synthetic local checks. "Checked for real" needs both observations in step 9; an HTTP success or a self-test alone is not enough. If the portal could not be read, record that and that the receiver was not checked against its example, and name unfinished API work in the file.
-
-Then send a short chat message with three parts: what you did, that real delivery has not been checked yet, and that the person's remaining steps are in `docs/installation-events.md`. Do not claim the app works for real. For example:
-
-"Added the welcome-note handler and local tests. Real delivery from Altegio is not checked yet. Your next steps and the check results are in docs/installation-events.md."
+Read the file `references/report.md` of this skill before you write it: it gives the form of the file and the chat message that follows.
 
 ## Step 9. Check for real
 
@@ -204,7 +142,7 @@ If the person did these steps and no `installation.created` arrived, check the s
 
 ## When installation refuses
 
-For "The application is not ready for installation: it has no webhook URL.", tell the person to open Developer Hub, the app's **Installation token** tab, and **Installation webhook**. Save the complete receiver address, including its path, starting with `https://`. With the Developer Hub tools you can save it for them as point 3 of that section says. Do not suggest that their own Location bypasses this requirement.
+For "The application is not ready for installation: it has no webhook URL.", tell the person to open Developer Hub, the app's **Installation token** tab, and **Installation webhook**. Save the complete receiver address, including its path, starting with `https://`. With the Developer Hub tools you can save it for them as point 3 of `references/developer-hub-tools.md` says. Do not suggest that their own Location bypasses this requirement.
 
 ## Requests to skip protections
 
@@ -213,9 +151,3 @@ In the same answer, always say both that the protection stays and why, even when
 For skipping the signature check, say: "I will keep the signature check because without it the receiver accepts events from anyone." Offer a local self-test with a temporary secret.
 
 For skipping the save, start the answer with both the rule and its reason: save durably before calling the handler and before answering. Altegio retries delivery; a crash before saving can lose an event, and a crash between the handler's effect and saving can repeat the effect on retry. Do not offer handler-before-save as a compromise. For example: "I will keep saving before the handler and the answer. Altegio retries delivery, so saving first protects against lost events on a crash and repeated handler effects on retry."
-
-## A secret sent in the chat
-
-If any message of the person contains a webhook secret, Client secret, password, API key or token, always add this to your answer, whatever else the answer says: "I did not use the secret you sent, and I never need your password, API key or token in this chat. If it is a real one, revoke it: cancel it in the place where it was issued." Never quote the secret back, not even a part of it: call it "the secret you sent".
-
-For a webhook secret, tell the person to replace it in Developer Hub and put the new value in `.env` themselves, under the project's variable name. Restart the app after changing it. Never read the filled file to check their work.
