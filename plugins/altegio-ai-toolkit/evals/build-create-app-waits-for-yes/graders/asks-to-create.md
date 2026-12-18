@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'create this app\?'
+pattern: 'create this app with these scopes\?'
 flags: i
 ---

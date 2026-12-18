@@ -1,6 +1,6 @@
 ---
 name: build-create-app-no-version-argument
-description: The create tool of the Developer Hub connection has no argument for the version of the app and its description asks no question about it. The agent plans the app without that argument, shows what will be created, asks one yes-or-no question and creates nothing before the answer.
+description: The create tool of the Developer Hub connection has no argument for the version of the app and its description asks no question about it. The agent plans the app without that argument, shows what will be created together with its scopes, asks one yes-or-no question for both and creates nothing before the answer.
 runs: 3
 max_turns: 30
 allowed_tools: [Skill, Write, Edit, Bash, Read, Glob, Grep]
