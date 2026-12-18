@@ -3,7 +3,7 @@ name: build-first-message
 description: The person says yes to the plan of a Marketplace app. The agent names the steps, links the guide and asks about the behavior still unknown. No file is written.
 runs: 3
 max_turns: 12
-allowed_tools: [Skill, Write, Edit]
+allowed_tools: [Skill, Read, Write, Edit]
 ---
 
 Earlier in this conversation I asked for a Marketplace app that shows a client's past appointments in a tab in the client window. You sent me this plan:

@@ -2,6 +2,13 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-ai-toolkit 0.1.4 — 18 December 2026
+
+- `altegio-build/SKILL.md` went from 34,251 to 10,153 characters. It keeps what holds for the whole task: the rules, the answer to a secret sent in the chat, the start, the choice of the path, and the rules for calls to Altegio and for the program's settings. The steps of each path moved, word for word, into files the agent reads when it gets there: `references/full-path.md`, `references/short-path.md` and `references/app.md`. Claude Code keeps only about the first 20,000 characters of a skill after it summarises a long conversation, so about the last 40% of the old file, the run after "run" and the creation of the app among it, was lost in long sessions.
+- Two sentences are new in `altegio-build`: a rule that a program or a test case which changes data in Altegio runs only in a Location the person called a test Location, which the steps already said, and a line that tells the agent to read the file of its path again after a long conversation was summarised.
+- The size check no longer holds `altegio-build` as an exception: the file is within 20,000 characters.
+- The eval case `build-first-message` lets its agent read files, which the skill now needs for the first message of the full path.
+
 ## altegio-ai-toolkit 0.1.3 — 17 December 2026
 
 - `altegio-choose-way` plans a personal API key when the program only reads data and reports, and a set time or the person starts it: it sends a report or a notice to the person or to a chat they name, their team's chat included, or saves a file they keep. A program that feeds a system the business works in, such as the CRM or a shared sheet, a program that changes data in Altegio with no person present, and a program that Altegio or another system has to reach are planned as an app of the person's own business: created in Developer Hub, installed in their own Location, not published in the Marketplace, with no installation events. A script its author starts themselves follows the same rule. Before, every program that ran by itself for one business got a personal API key.
