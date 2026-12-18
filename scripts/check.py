@@ -57,10 +57,7 @@ SKILL_MAX_LINES = 500
 # About 5,000 tokens: Claude Code keeps only the first 5,000 tokens of a skill when it compacts a long conversation.
 SKILL_MAX_CHARS = 20_000
 # Skills that were over SKILL_MAX_CHARS when the limit came in, each held at its size then: it may shrink, not grow.
-OVERSIZED_SKILLS = {
-    "plugins/altegio-ai-toolkit/skills/altegio-choose-way/SKILL.md": 29702,
-    "plugins/altegio-ai-toolkit/skills/altegio-installation-events/SKILL.md": 23974,
-}
+OVERSIZED_SKILLS: dict[str, int] = {}
 DESCRIPTION_MAX_CHARS = 1024
 CONTENTS_HEADING = "## Contents"
 CONTENTS_NEEDED_AFTER_LINES = 100
