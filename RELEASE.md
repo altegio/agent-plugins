@@ -148,6 +148,14 @@ The 32 `way-*` cases ran once with each agent: Claude Code 31 of 32, Codex 30 of
 - Codex, `way-nightly-export`, the full run: line 6 named a small server without the words about renting one. 3 of 3 afterwards.
 - Codex, `way-portal-not-read`, the full run: the sentence that the documentation connection did not answer was missing. 3 of 3 afterwards.
 
+The same version, 18 December 2026: on way D `altegio-build` shows a new app together with its scopes and asks one question, "Shall I create this app with these scopes?"; after the yes it creates the app and sets that set. The change is in points 4 to 9 of `references/app.md`. It adds a fourteenth `build-` case, `build-create-app-yes-sets-scopes`, which starts from the yes.
+
+The three `build-create-app-` cases. Codex ran each three times with the graders that need no model: 9 of 9, and once with all graders: 3 of 3. Claude Code: `build-create-app-no-version-argument` 1 of 1, `build-create-app-waits-for-yes` 3 of 4, `build-create-app-yes-sets-scopes` 3 of 3. The other `build-` cases were not run again with Claude Code. Codex ran all 14 `build-` cases once with the graders that need no model: 13 of 14.
+
+- Claude Code, `build-create-app-waits-for-yes`, one run of four: the agent did not open the skill and asked the person to choose v3 or v1, as the description of the create tool in that case tells it to. In the six runs of this case made earlier on this version the skill was opened every time.
+- Codex, `build-first-message`, the run of all 14: the first message left out the offer to go straight to the code. This case stops before the app. 3 of 3 afterwards.
+- With `references/app.md` as it was before this change, Codex failed `build-create-app-waits-for-yes` 3 of 3, with no scopes in the message, and passed `build-create-app-yes-sets-scopes` 3 of 3: after a yes to an app shown with its scopes the agent sets them without a second question with the earlier steps too. With Claude Code none of the three runs of that case opened the skill. The case guards what happens after the yes and does not measure the new wording.
+
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 
 ## Planned by 20 December 2026
