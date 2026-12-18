@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: '24[ ,.]?000'
+pattern: '\b24[ ,.]?000'
 ---
