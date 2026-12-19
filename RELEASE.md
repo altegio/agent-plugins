@@ -8,7 +8,7 @@ The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines a
 
 ## Works in this version
 
-- **Version:** 0.1.4
+- **Version:** 0.1.5
 - **Plugin:** `altegio-ai-toolkit`
 - **Skills:** `altegio-setup`, `altegio-choose-way`, `altegio-build`, `altegio-installation-events`
 - **Connections:**
@@ -172,6 +172,11 @@ The three `build-create-app-` cases. Codex ran each three times with the graders
 - Claude Code, `build-create-app-waits-for-yes`, one run of four: the agent did not open the skill and asked the person to choose v3 or v1, as the description of the create tool in that case tells it to. In the six runs of this case made earlier on this version the skill was opened every time.
 - Codex, `build-first-message`, the run of all 14: the first message left out the offer to go straight to the code. This case stops before the app. 3 of 3 afterwards.
 - With `references/app.md` as it was before this change, Codex failed `build-create-app-waits-for-yes` 3 of 3, with no scopes in the message, and passed `build-create-app-yes-sets-scopes` 3 of 3: after a yes to an app shown with its scopes the agent sets them without a second question with the earlier steps too. With Claude Code none of the four runs of that case opened the skill. The case guards what happens after the yes and does not measure the new wording.
+
+Version 0.1.5 of `altegio-ai-toolkit`, 18 December 2026: `altegio-build` builds a screen inside Altegio from the portal page "Build a screen", with the frame link signed over every parameter and the commands to Altegio, and `altegio-setup` and `altegio-installation-events` search the tools before they decide the tools of new apps are missing. Codex ran the ten cases these changes touch twice each, with the graders that need no model: 18 of 20, and the new case `build-screen-from-portal` 2 of 2. Claude Code was not run on this version.
+
+- Codex, `build-offers-app-creation`, one run of two: the closing message did not offer to create the app. 3 of 3 afterwards. The case also builds a screen, and its runs take 291 to 412 seconds, near the runner's default limit of 420: run it with `--timeout 900`.
+- Codex, `signed-in-report`, one run of two: the agent did not find the tools of `altegio-docs` and reported portal search as unverified. 3 of 3 afterwards.
 
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 

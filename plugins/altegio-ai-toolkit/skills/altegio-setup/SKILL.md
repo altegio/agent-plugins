@@ -55,7 +55,7 @@ The person needs an Altegio account to sign in. A business account is enough: th
 
 - List the person's developer accounts with names and IDs. Under each one list its apps with IDs. Apps come from two tools, and the connection may have only the first:
   - `integrations_hub_list_applications` returns the apps of the previous kind (v1).
-  - `integrations_hub_v3_list_apps` returns the new apps (v3). When the tool list of this connection has it, call it for each developer account too, and pass `next_cursor` as `cursor` while `has_more` is true. Never call it to find out whether it exists.
+  - `integrations_hub_v3_list_apps` returns the new apps (v3). When the tool list of this connection has it, call it for each developer account too, and pass `next_cursor` as `cursor` while `has_more` is true. When the list is not in front of you, search your tools for that name before you decide it is missing. Never call it to find out whether it exists.
 
   When you read both lists, say the kind of each app: "new app (v3)" or "app of the previous kind (v1)".
 - When the connection has no `integrations_hub_v3_list_apps`, use the next two sentences word for word, not a rewording of them. If the server returned no apps, say: "Developer Hub is connected. The server returned no apps for this developer account. If you created an app in Developer Hub and do not see it here, open Developer Hub in Altegio: this server may not show it yet." Never say that the person has no apps. If an app the person names is missing from the answer, say: "The server did not return that app. It may not show apps created in the new Developer Hub yet: open Developer Hub in Altegio to check." Do not guess at other reasons and do not say that the app does not exist.

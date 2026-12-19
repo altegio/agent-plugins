@@ -149,7 +149,7 @@
     },
     {
       "name": "integrations_hub_v3_get_app",
-      "description": "Get one v3 marketplace application: scopes, webhook and setup addresses, install link, OAuth client without its secret, readiness and publication status. developer_hub_url is the application page in the Developer Hub, where the OAuth client secret is issued.",
+      "description": "Get one v3 marketplace application: scopes, webhook and setup addresses, install link, OAuth client without its secret, readiness and publication status. developer_hub_url opens the Installation token tab of the application in the Developer Hub, where the OAuth client secret is issued and the webhook secret is shown and reissued; this server never returns either secret.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -176,7 +176,7 @@
     },
     {
       "name": "integrations_hub_v3_update_app",
-      "description": "Plan or change a v3 marketplace application with a merge patch: title, description, capabilities, setup page, setup mode and webhook address. A field set to null is cleared; an omitted field is kept. Changing the setup page or webhook address affects every installed business, so that apply requires the exact confirmation phrase shown by plan. Scopes change only through integrations_hub_v3_replace_app_scopes.",
+      "description": "Plan or change a v3 marketplace application with a merge patch: title, description, capabilities, icon, setup page, setup mode and webhook address. A field set to null is cleared; an omitted field is kept. Changing the setup page or webhook address affects every installed business, so that apply requires the exact confirmation phrase shown by plan. Scopes change only through integrations_hub_v3_replace_app_scopes.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -260,6 +260,42 @@
                     "maxLength": 255,
                     "format": "uri",
                     "description": "Absolute HTTPS URL"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "app_icon": {
+                "description": "Icon from the Altegio icon set, shown next to the places of the application in Altegio; null removes it",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "calendar",
+                      "target",
+                      "cart",
+                      "chart",
+                      "boxes",
+                      "clock",
+                      "star",
+                      "settings",
+                      "list",
+                      "filter",
+                      "search",
+                      "user",
+                      "apps",
+                      "plus",
+                      "wallet",
+                      "checkbox",
+                      "bell",
+                      "money",
+                      "chat",
+                      "bag",
+                      "document",
+                      "globe",
+                      "pen"
+                    ]
                   },
                   {
                     "type": "null"
