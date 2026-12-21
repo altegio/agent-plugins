@@ -36,6 +36,13 @@ The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio
 - **First prompt:** `Check my Altegio setup`
 - **Verified on:** Codex CLI 0.172.0, 16 December 2026
 
+### Antigravity
+
+- **Install:** `agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-ai-toolkit`. Antigravity converts the plugin when it installs it. To update, run the same command again
+- **Sign in:** run `/plugin`, expand `altegio-ai-toolkit` under Installed, choose Sign in
+- **First prompt:** `Check my Altegio setup`
+- **Verified on:** Antigravity CLI 1.5.24, 21 December 2026: the command installs the four skills and the three connections, and `agy plugin uninstall altegio-ai-toolkit` removes it. Sign-in and the first prompt were not run
+
 ### Cursor
 
 - **Install:** `npx skills@1.9.1 add https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-ai-toolkit -a cursor`
@@ -64,10 +71,12 @@ Every connection of a data plugin sends the header `X-Altegio-Plugin` with the n
 
 - **Install in Claude Code:** `claude plugin install altegio-data-readonly --marketplace altegio/agent-plugins`, or the same with `altegio-data`. Inside a session: `/plugin marketplace add altegio/agent-plugins`, then `/plugin install altegio-data-readonly@altegio`
 - **Install in Codex:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-data-readonly@altegio`, or `codex plugin add altegio-data@altegio`
+- **Install in Antigravity:** `agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-data-readonly`, or the same with `altegio-data`. To update, run the same command again
 - **Install in Cursor:** the commands in the plugin's own README, `plugins/altegio-data-readonly/README.md` or `plugins/altegio-data/README.md`
 - **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`; with `altegio-data`: `/mcp`, choose `plugin:altegio-data:altegio-pro`, or `codex mcp login altegio-pro`. The report builder, optional: `plugin:altegio-data-readonly:altegio-analytics` in `/mcp`, or `codex mcp login altegio-analytics`. It is in alpha and works only in Locations where Altegio has switched it on; its sign-in grants every Location where the account has the report-builder right, with both rights, "View analytics" and "Manage analytics reports"
 - **First prompt:** `How many appointments did each team member have last week?`
 - **Verified on:** Claude Code 2.1.347 with `altegio-data` and Codex CLI 0.172.0 with `altegio-data-readonly`, 16 December 2026
+- **Verified in Antigravity:** Antigravity CLI 1.5.24, 21 December 2026. The command installs each of the two plugins with its four skills and three connections. In `altegio-data-readonly` each connection keeps the header `X-Altegio-Plugin`, and a second run of the command replaces the installation. With a copy of `altegio-data-readonly` whose data connection pointed at a test server, the agent read `altegio-report` first and answered the first prompt, asked for one named Location, with the numbers the server holds. Sign-in to the connections at `mcp.alteg.io` was not run in Antigravity
 
 ### Connection only
 
@@ -189,4 +198,4 @@ What the portal pages promise beyond this version. Each line has a date and an o
 | Four more skills for building apps in `altegio-ai-toolkit`: create an app, app screens, review checklist, Marketplace listing | 18 December 2026 | Altegio developer tools |
 | Example apps on GitHub | 18 December 2026 | Altegio developer tools |
 | `/add-plugin altegio-ai-toolkit` in Cursor | After the Cursor marketplace accepts the plugin | Cursor marketplace review |
-| Gemini CLI and Antigravity CLI | After installation and sign-in are verified in each | Altegio developer tools |
+| Gemini CLI, and sign-in in Antigravity | After installation and sign-in are verified in Gemini CLI, and sign-in in Antigravity | Altegio developer tools |

@@ -49,6 +49,14 @@ claude plugin install altegio-data-readonly --marketplace altegio/agent-plugins
 
 For older Claude Code and for Codex, including sign-in, update and removal, see the [repository README](../../README.md). The steps are the same as for Altegio AI Toolkit, with `altegio-data-readonly` as the plugin and `altegio-pro-readonly`, `altegio-knowledge` and `altegio-analytics` as the connections.
 
+### Antigravity
+
+```bash
+agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-data-readonly
+```
+
+Antigravity converts the plugin when it installs it. To sign in, run `/plugin`, expand `altegio-data-readonly` under Installed and choose Sign in. To update, run the install command again. To remove, run `agy plugin uninstall altegio-data-readonly`.
+
 ### Cursor
 
 Use Node.js 22.20 or later.
