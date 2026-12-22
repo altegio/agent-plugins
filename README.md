@@ -26,7 +26,7 @@ Altegio AI Toolkit gives your agent three connections to Altegio and four skills
 
 No plugin here contains keys, scripts or programs, and none collects anything on your machine. A plugin tells Altegio one thing about itself: each of its connections to `mcp.alteg.io` sends the name of the plugin in the header `X-Altegio-Plugin`, so that Altegio can tell a connection of the plugin from one added by hand. The header holds the name of the plugin and nothing else. What a plugin reads from Altegio and changes there goes through its connections. When you ask Altegio AI Toolkit to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
 
-In Claude Code, Codex and Antigravity, you install, update, remove and sign in to the data plugins the same way as Altegio AI Toolkit: put their name in place of `altegio-ai-toolkit` in the commands and sign-in steps below, and their connection names in place of the toolkit's. Their connections and Cursor commands are in their own README.
+In Claude Code and Codex, you install, update, remove and sign in to the data plugins the same way as Altegio AI Toolkit: put their name in place of `altegio-ai-toolkit` in the commands and sign-in steps below, and their connection names in place of the toolkit's. Their connections, and the commands for Antigravity and Cursor, are in their own README. Altegio AI Toolkit is not ready for Antigravity yet.
 
 ## Install
 
@@ -54,14 +54,6 @@ codex plugin marketplace add altegio/agent-plugins
 codex plugin add altegio-ai-toolkit@altegio
 ```
 
-### Antigravity
-
-```bash
-agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-ai-toolkit
-```
-
-Antigravity converts the plugin when it installs it. You get the four skills and the three connections.
-
 ### Cursor
 
 The command installs the four skills. You add the three connections in the Cursor MCP settings: MCP is the way an agent connects to outside tools. `npx skills` 1.9.1 needs Node.js 22.20 or later.
@@ -88,7 +80,6 @@ Portal search works right away. Developer Hub and business data each ask you to 
 |---|---|---|
 | Claude Code | Restart Claude Code, run `/mcp`, choose `plugin:altegio-ai-toolkit:altegio-integrations-hub`, click Authenticate | The same with `plugin:altegio-ai-toolkit:altegio-pro` |
 | Codex | `codex mcp login altegio-integrations-hub` | `codex mcp login altegio-pro` |
-| Antigravity | Run `/plugin`, expand `altegio-ai-toolkit` under Installed and choose Sign in | The same |
 | Cursor | Cursor asks you to sign in the first time the connection is used | The same |
 
 When you sign in to business data, Altegio shows every Location (a branch of your business in Altegio) that your account can open and the permissions the connection gets there. You allow all of it or decline: there is no choice of single Locations. The connection can never do more than your own Altegio account can. A Location you get access to later is not covered until you sign in again.
@@ -125,7 +116,6 @@ If you have no developer account yet, the agent offers to register one. It asks 
 |---|---|
 | Claude Code | `claude plugin marketplace update altegio`, then `claude plugin update altegio-ai-toolkit@altegio`, then restart Claude Code |
 | Codex | `codex plugin marketplace upgrade altegio`, then `codex plugin add altegio-ai-toolkit@altegio` |
-| Antigravity | Run the install command again: it replaces the installed plugin |
 | Cursor | `npx skills update` |
 
 ## Remove
@@ -134,7 +124,6 @@ If you have no developer account yet, the agent offers to register one. It asks 
 |---|---|
 | Claude Code | `claude plugin uninstall altegio-ai-toolkit@altegio` |
 | Codex | `codex plugin remove altegio-ai-toolkit@altegio` |
-| Antigravity | `agy plugin uninstall altegio-ai-toolkit` |
 | Cursor | `npx skills remove altegio-setup altegio-choose-way altegio-build altegio-installation-events`, then delete the three connections from the MCP settings; keep `altegio-pro` if you keep `altegio-data`, which uses it |
 
 Removing the plugin removes its skills and its connections. A connection you added by hand stays until you remove it yourself.

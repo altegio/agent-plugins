@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "pro": {
+      "url": "https://mcp.alteg.io/pro",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data"
+      }
+    },
+    "knowledge": {
+      "url": "https://mcp.alteg.io/knowledge",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data"
+      }
+    },
+    "analytics": {
+      "url": "https://mcp.alteg.io/analytics",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data"
+      }
+    }
+  }
+}

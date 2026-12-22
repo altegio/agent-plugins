@@ -55,7 +55,9 @@ For older Claude Code and for Codex, including sign-in, update and removal, see 
 agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-data
 ```
 
-Antigravity converts the plugin when it installs it. To sign in, run `/plugin`, expand `altegio-data` under Installed and choose Sign in. To update, run the install command again. To remove, run `agy plugin uninstall altegio-data`.
+In Antigravity the plugin is called `altegio`, and its connections are `pro`, `knowledge` and `analytics`. The names are short because Antigravity leaves out every tool whose full name, with the plugin and the connection in it, is longer than 64 characters.
+
+To sign in, run `/plugin`, expand `altegio` under Installed and choose Sign in. To update, run the install command again. To remove, run `agy plugin uninstall altegio`.
 
 ### Cursor
 

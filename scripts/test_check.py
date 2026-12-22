@@ -269,7 +269,7 @@ class CompositionTest(RepoCase):
             write(self.plugin / name, "{}")
             found = rules(check.check_composition(self.root))
             self.assertIn(
-                f"plugins/{PLUGIN}/{name}: unexpected settings file: a plugin is configured only by its three manifests and .mcp.json",
+                f"plugins/{PLUGIN}/{name}: unexpected settings file: a plugin is configured only by its manifests, .mcp.json and mcp_config.json",
                 found,
             )
             (self.plugin / name).unlink()
@@ -1105,6 +1105,80 @@ class RepositoryTest(unittest.TestCase):
 
     def test_the_offline_checks_pass(self) -> None:
         self.assertEqual(rules(check.run(REPO, offline=True)), [])
+
+
+
+class AntigravityTest(RepoCase):
+    MANIFEST = f"plugins/{PLUGIN}/.antigravity-plugin/plugin.json"
+    CONNECTIONS = f"plugins/{PLUGIN}/mcp_config.json"
+    PRO = "https://mcp.alteg.io/pro"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.set_servers({"altegio-pro": {"type": "http", "url": self.PRO, **MARKED}})
+        write(self.root / self.MANIFEST, json.dumps({"name": "sample", "version": "0.1.0"}))
+        self.set_connections({"pro": {"url": self.PRO, "headers": MARKER}})
+
+    def set_connections(self, servers: object) -> None:
+        write(self.root / self.CONNECTIONS, json.dumps({"mcpServers": servers}))
+
+    def found(self) -> list[str]:
+        return rules(check.run(self.root, offline=True))
+
+    def test_short_names_pass(self) -> None:
+        self.assertEqual(self.found(), [])
+
+    def test_the_pair_is_optional(self) -> None:
+        (self.root / self.MANIFEST).unlink()
+        (self.root / self.CONNECTIONS).unlink()
+        self.assertEqual(self.found(), [])
+
+    def test_one_file_without_the_other(self) -> None:
+        for name in (self.MANIFEST, self.CONNECTIONS):
+            with self.subTest(name=name):
+                text = (self.root / name).read_text(encoding="utf-8")
+                (self.root / name).unlink()
+                self.assertEqual(self.found(), [f"{name}: is missing: .antigravity-plugin/plugin.json and mcp_config.json come together"])
+                write(self.root / name, text)
+
+    def test_name_length_limit(self) -> None:
+        # mcp_ + plugin + _ + pro + _ + 44 characters: a plugin name of 11 gives exactly 64.
+        self.edit_json(self.MANIFEST, lambda data: data.update(name="a" * 11))
+        self.assertEqual(self.found(), [])
+        self.edit_json(self.MANIFEST, lambda data: data.update(name="a" * 12))
+        self.assertEqual(self.found(), [
+            f"{self.CONNECTIONS}: server 'pro': tool names reach 65 characters with the plugin name '{'a' * 12}', "
+            "and Antigravity drops every tool over 64: use shorter names",
+        ])
+
+    def test_version_differs(self) -> None:
+        self.edit_json(self.MANIFEST, lambda data: data.update(version="0.0.9"))
+        self.assertEqual(self.found(), [f"{self.MANIFEST}: version 0.0.9 differs from 0.1.0 in plugins/{PLUGIN}/.claude-plugin/plugin.json"])
+
+    def test_connections_differ_from_mcp_json(self) -> None:
+        expected = f"{self.CONNECTIONS}: addresses and headers differ from .mcp.json: both files declare the same connections"
+        for servers in (
+            {"pro": {"url": "https://mcp.alteg.io/pro/readonly", "headers": MARKER}},
+            {"pro": {"url": self.PRO}},
+            {"pro": {"url": self.PRO, "headers": {check.MARKER_HEADER: "other"}}},
+        ):
+            with self.subTest(servers=servers):
+                self.set_connections(servers)
+                self.assertEqual(self.found(), [expected])
+
+    def test_extra_setting(self) -> None:
+        self.set_connections({"pro": {"url": self.PRO, "headers": MARKER, "command": "node"}})
+        self.assertEqual(self.found(), [f"{self.CONNECTIONS}: server 'pro' has the setting 'command'; only url and headers are allowed"])
+
+    def test_address_without_a_known_tool_name_length(self) -> None:
+        hub = "https://mcp.alteg.io/integrations-hub"
+        self.set_servers({"hub": {"type": "http", "url": hub, **MARKED}})
+        self.set_connections({"hub": {"url": hub, "headers": MARKER}})
+        self.assertEqual(self.found(), [f"{self.CONNECTIONS}: server 'hub': add the longest tool name of '{hub}' to LONGEST_TOOL_NAME in scripts/check.py"])
+
+    def test_forbidden_key(self) -> None:
+        self.edit_json(self.MANIFEST, lambda data: data.update(hooks={}))
+        self.assertEqual(self.found(), [f"{self.MANIFEST}: hooks are not allowed in a plugin"])
 
 
 if __name__ == "__main__":
