@@ -45,13 +45,15 @@ CATALOGS_WITH_VERSION = (
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
 )
-# Optional pair: with it Antigravity takes the plugin as it is, without it Antigravity converts the Claude Code plugin.
+# With this pair Antigravity takes the plugin as it is; without it Antigravity converts the Claude Code plugin.
 ANTIGRAVITY_MANIFEST = ".antigravity-plugin/plugin.json"
 ANTIGRAVITY_MCP_CONFIG = "mcp_config.json"
 # Antigravity names a tool mcp_<plugin>_<connection>_<tool> and drops, without a word to the person,
 # every tool whose name is longer than this. So the plugin and its connections have short names there.
 ANTIGRAVITY_TOOL_NAME_MAX = 64
-# The longest tool name of each address, as Antigravity CLI 1.5.24 listed them on 22 December 2026.
+# The plugins offered for Antigravity and their names there. A plugin that is not here must not have the pair.
+ANTIGRAVITY_PLUGINS = {"altegio-data": "altegio", "altegio-data-readonly": "altegio-ro"}
+# The longest tool name of each address, as Antigravity CLI 1.6.1 listed them on 22 December 2026.
 LONGEST_TOOL_NAME = {
     "https://mcp.alteg.io/pro": 44,
     "https://mcp.alteg.io/pro/readonly": 44,
@@ -116,7 +118,6 @@ REPO_LINK_HEAD = re.compile(r"^/altegio/agent-plugins/(?:blob|tree)/[^/]+/")
 SKILL_FILE_NAME = re.compile(r"`(?:\./)?((?:references|templates)/[^`\n]+)`")
 INLINE_SHELL = re.compile(r"!`[^`\n]+`|^\s*```!", re.MULTILINE)
 BLOCK_MARKERS = {">", "|", ">-", "|-", ">+", "|+"}
-ANTIGRAVITY_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 RETRIED_STATUSES = {0, 429, 500, 502, 503, 504}
 RETRY_DELAYS = (2, 5)
@@ -486,20 +487,28 @@ def check_composition(root: Path) -> list[Problem]:
     return problems
 
 
-def connection_addresses(path: Path) -> list[tuple[str, str]] | None:
+def antigravity_connections(path: Path) -> dict[str, object] | None:
+    """The connections .mcp.json declares, as Antigravity gets them: altegio-pro-readonly becomes pro."""
     data = read_object(path)
     servers = data.get("mcpServers") if isinstance(data, dict) else None
     if not isinstance(servers, dict) or not all(isinstance(config, dict) for config in servers.values()):
         return None
-    return sorted((str(config.get("url")), json.dumps(config.get("headers"), sort_keys=True)) for config in servers.values())
+    return {
+        name.removeprefix("altegio-").removesuffix(READ_ONLY_SUFFIX): {key: config[key] for key in ("url", "headers") if key in config}
+        for name, config in servers.items()
+    }
 
 
 def check_antigravity(root: Path, plugin: Path) -> list[Problem]:
     manifest, connections = plugin / ANTIGRAVITY_MANIFEST, plugin / ANTIGRAVITY_MCP_CONFIG
-    if not manifest.is_file() and not connections.is_file():
-        return []
+    name = ANTIGRAVITY_PLUGINS.get(plugin.name)
+    if name is None:
+        return [
+            Problem(rel(root, path), "the plugin is not listed in ANTIGRAVITY_PLUGINS in scripts/check.py")
+            for path in (manifest, connections) if path.is_file()
+        ]
     problems = [
-        Problem(rel(root, path), f"is missing: {ANTIGRAVITY_MANIFEST} and {ANTIGRAVITY_MCP_CONFIG} come together")
+        Problem(rel(root, path), "is missing: without it Antigravity leaves out most tools of the plugin")
         for path in (manifest, connections) if not path.is_file()
     ]
     if problems:
@@ -519,23 +528,17 @@ def check_antigravity(root: Path, plugin: Path) -> list[Problem]:
     version = claude.get("version") if isinstance(claude, dict) else None
     if data.get("version") != version:
         problems.append(Problem(file, f"version {data.get('version')} differs from {version} in {rel(root, plugin / PLUGIN_MANIFESTS[0])}"))
-    name = data.get("name")
-    if not isinstance(name, str) or not ANTIGRAVITY_NAME.fullmatch(name):
-        return [*problems, Problem(file, f"name {name!r} must be lowercase words joined by hyphens")]
+    if data.get("name") != name:
+        problems.append(Problem(file, f"name {data.get('name')!r} differs from {name!r} in ANTIGRAVITY_PLUGINS in scripts/check.py"))
 
     file = rel(root, connections)
-    addresses = connection_addresses(connections)
-    if set(config) != {"mcpServers"} or addresses is None:
-        return [*problems, Problem(file, "invalid manifest: the only top-level key must be mcpServers, an object of objects")]
-    if addresses != connection_addresses(plugin / MCP_CONFIG):
-        problems.append(Problem(file, f"addresses and headers differ from {MCP_CONFIG}: both files declare the same connections"))
-    for server, settings in config["mcpServers"].items():
-        extra = sorted(set(settings) - {"url", "headers"})
-        if extra:
-            problems.append(Problem(file, f"server {server!r} has the setting {extra[0]!r}; only url and headers are allowed"))
-        if not ANTIGRAVITY_NAME.fullmatch(server):
-            problems.append(Problem(file, f"server name {server!r} must be lowercase words joined by hyphens"))
-        longest = LONGEST_TOOL_NAME.get(settings.get("url"))
+    servers = antigravity_connections(plugin / MCP_CONFIG)
+    if servers is None:
+        return problems
+    if config != {"mcpServers": servers}:
+        return [*problems, Problem(file, f"must declare the connections of {MCP_CONFIG} with url and headers alone: {json.dumps(servers)}")]
+    for server, settings in servers.items():
+        longest = LONGEST_TOOL_NAME.get(str(settings.get("url")))
         if longest is None:
             problems.append(Problem(file, f"server {server!r}: add the longest tool name of {settings.get('url')!r} to LONGEST_TOOL_NAME in scripts/check.py"))
             continue
