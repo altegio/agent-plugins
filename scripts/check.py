@@ -493,10 +493,11 @@ def antigravity_connections(path: Path) -> dict[str, object] | None:
     servers = data.get("mcpServers") if isinstance(data, dict) else None
     if not isinstance(servers, dict) or not all(isinstance(config, dict) for config in servers.values()):
         return None
-    return {
+    renamed = {
         name.removeprefix("altegio-").removesuffix(READ_ONLY_SUFFIX): {key: config[key] for key in ("url", "headers") if key in config}
         for name, config in servers.items()
     }
+    return renamed if len(renamed) == len(servers) else None
 
 
 def check_antigravity(root: Path, plugin: Path) -> list[Problem]:
@@ -534,7 +535,7 @@ def check_antigravity(root: Path, plugin: Path) -> list[Problem]:
     file = rel(root, connections)
     servers = antigravity_connections(plugin / MCP_CONFIG)
     if servers is None:
-        return problems
+        return [*problems, Problem(file, f"cannot be compared with {MCP_CONFIG}: it is missing, is invalid or has two connections with one name in Antigravity")]
     if config != {"mcpServers": servers}:
         return [*problems, Problem(file, f"must declare the connections of {MCP_CONFIG} with url and headers alone: {json.dumps(servers)}")]
     for server, settings in servers.items():

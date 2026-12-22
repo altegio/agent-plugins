@@ -1187,6 +1187,13 @@ class AntigravityTest(RepoCase):
                 self.assertEqual(len(found), 1, found)
                 self.assertTrue(found[0].startswith(f"{self.CONNECTIONS}: must declare the connections of .mcp.json with url and headers alone"), found)
 
+    def test_mcp_json_that_cannot_be_compared(self) -> None:
+        expected = f"{self.CONNECTIONS}: cannot be compared with .mcp.json: it is missing, is invalid or has two connections with one name in Antigravity"
+        self.set_servers({name: {"type": "http", "url": self.PRO, **MARKED} for name in ("altegio-pro-readonly", "altegio-pro")})
+        self.assertEqual(self.found(), [expected])
+        (self.root / MCP).unlink()
+        self.assertEqual(self.found(), [expected])
+
     def test_address_without_a_known_tool_name_length(self) -> None:
         with mock.patch.dict(check.LONGEST_TOOL_NAME):
             del check.LONGEST_TOOL_NAME[self.KNOWLEDGE]
