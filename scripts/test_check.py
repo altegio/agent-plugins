@@ -269,7 +269,7 @@ class CompositionTest(RepoCase):
             write(self.plugin / name, "{}")
             found = rules(check.check_composition(self.root))
             self.assertIn(
-                f"plugins/{PLUGIN}/{name}: unexpected settings file: a plugin is configured only by its three manifests and .mcp.json",
+                f"plugins/{PLUGIN}/{name}: unexpected settings file: a plugin is configured only by its manifests, .mcp.json and mcp_config.json",
                 found,
             )
             (self.plugin / name).unlink()
@@ -1105,6 +1105,105 @@ class RepositoryTest(unittest.TestCase):
 
     def test_the_offline_checks_pass(self) -> None:
         self.assertEqual(rules(check.run(REPO, offline=True)), [])
+
+
+
+class AntigravityTest(RepoCase):
+    MANIFEST = f"plugins/{PLUGIN}/.antigravity-plugin/plugin.json"
+    CONNECTIONS = f"plugins/{PLUGIN}/mcp_config.json"
+    PRO = "https://mcp.alteg.io/pro"
+    KNOWLEDGE = "https://mcp.alteg.io/knowledge"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.set_servers({
+            "altegio-pro-readonly": {"type": "http", "url": self.PRO, **MARKED},
+            "altegio-knowledge": {"type": "http", "url": self.KNOWLEDGE, **MARKED},
+        })
+        self.set_name("sample")
+        self.set_connections()
+
+    def set_name(self, name: str) -> None:
+        patch = mock.patch.dict(check.ANTIGRAVITY_PLUGINS, {PLUGIN: name})
+        patch.start()
+        self.addCleanup(patch.stop)
+        write(self.root / self.MANIFEST, json.dumps({"name": name, "version": "0.1.0"}))
+
+    def set_connections(self, **changes: object) -> None:
+        servers = {"pro": {"url": self.PRO, "headers": MARKER}, "knowledge": {"url": self.KNOWLEDGE, "headers": MARKER}}
+        write(self.root / self.CONNECTIONS, json.dumps({"mcpServers": {**servers, **changes}}))
+
+    def found(self) -> list[str]:
+        return rules(check.run(self.root, offline=True))
+
+    def test_short_names_pass(self) -> None:
+        self.assertEqual(self.found(), [])
+
+    def test_missing_file(self) -> None:
+        for name in (self.MANIFEST, self.CONNECTIONS):
+            (self.root / name).unlink()
+        self.assertEqual(self.found(), [
+            f"{name}: is missing: without it Antigravity leaves out most tools of the plugin" for name in (self.MANIFEST, self.CONNECTIONS)
+        ])
+
+    def test_plugin_that_is_not_offered_for_antigravity(self) -> None:
+        del check.ANTIGRAVITY_PLUGINS[PLUGIN]
+        rule = "the plugin is not listed in ANTIGRAVITY_PLUGINS in scripts/check.py"
+        self.assertEqual(self.found(), [f"{self.MANIFEST}: {rule}", f"{self.CONNECTIONS}: {rule}"])
+
+    def test_names_of_the_catalog_differ(self) -> None:
+        self.assertEqual(len(set(check.ANTIGRAVITY_PLUGINS.values())), len(check.ANTIGRAVITY_PLUGINS))
+
+    def test_name_differs(self) -> None:
+        self.edit_json(self.MANIFEST, lambda data: data.update(name="other"))
+        self.assertEqual(self.found(), [f"{self.MANIFEST}: name 'other' differs from 'sample' in ANTIGRAVITY_PLUGINS in scripts/check.py"])
+
+    def test_name_length_limit(self) -> None:
+        # mcp_ + plugin + _ + pro + _ + 44 characters: a plugin name of 11 gives exactly 64.
+        self.set_name("a" * 11)
+        self.assertEqual(self.found(), [])
+        self.set_name("a" * 12)
+        self.assertEqual(self.found(), [
+            f"{self.CONNECTIONS}: server 'pro': tool names reach 65 characters with the plugin name '{'a' * 12}', "
+            "and Antigravity drops every tool over 64: use shorter names",
+        ])
+
+    def test_version_differs(self) -> None:
+        self.edit_json(self.MANIFEST, lambda data: data.update(version="0.0.9"))
+        self.assertEqual(self.found(), [f"{self.MANIFEST}: version 0.0.9 differs from 0.1.0 in plugins/{PLUGIN}/.claude-plugin/plugin.json"])
+
+    def test_connections_differ_from_mcp_json(self) -> None:
+        pro, knowledge = {"url": self.PRO, "headers": MARKER}, {"url": self.KNOWLEDGE, "headers": MARKER}
+        for changes in (
+            {"pro": knowledge, "knowledge": pro},
+            {"pro": {"url": self.PRO}},
+            {"pro": {**pro, "command": "node"}},
+            {"pro": {**pro, "url": [self.PRO]}},
+            {"other": pro},
+        ):
+            with self.subTest(changes=changes):
+                self.set_connections(**changes)
+                found = self.found()
+                self.assertEqual(len(found), 1, found)
+                self.assertTrue(found[0].startswith(f"{self.CONNECTIONS}: must declare the connections of .mcp.json with url and headers alone"), found)
+
+    def test_mcp_json_that_cannot_be_compared(self) -> None:
+        expected = f"{self.CONNECTIONS}: cannot be compared with .mcp.json: it is missing, is invalid or has two connections with one name in Antigravity"
+        self.set_servers({name: {"type": "http", "url": self.PRO, **MARKED} for name in ("altegio-pro-readonly", "altegio-pro")})
+        self.assertEqual(self.found(), [expected])
+        (self.root / MCP).unlink()
+        self.assertEqual(self.found(), [expected])
+
+    def test_address_without_a_known_tool_name_length(self) -> None:
+        with mock.patch.dict(check.LONGEST_TOOL_NAME):
+            del check.LONGEST_TOOL_NAME[self.KNOWLEDGE]
+            self.assertEqual(self.found(), [
+                f"{self.CONNECTIONS}: server 'knowledge': add the longest tool name of '{self.KNOWLEDGE}' to LONGEST_TOOL_NAME in scripts/check.py",
+            ])
+
+    def test_forbidden_key(self) -> None:
+        self.edit_json(self.MANIFEST, lambda data: data.update(hooks={}))
+        self.assertEqual(self.found(), [f"{self.MANIFEST}: hooks are not allowed in a plugin"])
 
 
 if __name__ == "__main__":

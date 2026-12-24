@@ -4,6 +4,8 @@ One page per version: what works, with the exact commands, and what is planned. 
 
 The link check in `scripts/check.py` allows 404 responses for pages listed in `scripts/pending-pages.json` only before its `until` date (UTC); from that date, they fail the check. Before tagging a release, the list must be empty.
 
+The Antigravity check in `scripts/check.py` keeps the names of a plugin and its connections short enough for Antigravity, which leaves out every tool whose full name is longer than 64 characters. It counts from the longest tool name of each address in `LONGEST_TOOL_NAME`: before tagging a release, compare that table with the tools the servers list.
+
 The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. No skill is held as an exception: every `SKILL.md` of the catalog is within the limit.
 
 ## Works in this version
@@ -48,7 +50,7 @@ The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio
 
 Two more plugins of the same catalog, for people who ask their agent about the data of their own business. Install one of the two, not both: they carry the same four skills.
 
-- **Version:** 0.3.0 each
+- **Version:** 0.3.1 each
 - **Plugins:** `altegio-data-readonly`: the data connection cannot change data. `altegio-data`: it can, with the rights of the Altegio account that signed in, in every Location that account can open. With `altegio-ai-toolkit` installed, add `altegio-data`: both use the same `altegio-pro` connection, so business data has one sign-in
 - **Skills:** `altegio-report`, `altegio-find-clients`, `altegio-schedule`, `altegio-export`. The skills only read. Version 0.2.0 adds to `altegio-report` the rules for which report gives each number and the line that says what the number counts
 - **Connections:**
@@ -64,10 +66,12 @@ Every connection of a data plugin sends the header `X-Altegio-Plugin` with the n
 
 - **Install in Claude Code:** `claude plugin install altegio-data-readonly --marketplace altegio/agent-plugins`, or the same with `altegio-data`. Inside a session: `/plugin marketplace add altegio/agent-plugins`, then `/plugin install altegio-data-readonly@altegio`
 - **Install in Codex:** `codex plugin marketplace add altegio/agent-plugins`, then `codex plugin add altegio-data-readonly@altegio`, or `codex plugin add altegio-data@altegio`
+- **Install in Antigravity:** `agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-data-readonly`, or the same with `altegio-data`. There the plugins are called `altegio-ro` and `altegio`, and the connections `pro`, `knowledge` and `analytics`. To sign in, run `/plugin`, expand `altegio-ro` or `altegio` under Installed, choose Sign in. To update, run the install command again
 - **Install in Cursor:** the commands in the plugin's own README, `plugins/altegio-data-readonly/README.md` or `plugins/altegio-data/README.md`
 - **Sign in:** the same steps as for `altegio-ai-toolkit`, with the plugin's own connections. Claude Code: `/mcp`, choose `plugin:altegio-data-readonly:altegio-pro-readonly`, click Authenticate. Codex: `codex mcp login altegio-pro-readonly`; with `altegio-data`: `/mcp`, choose `plugin:altegio-data:altegio-pro`, or `codex mcp login altegio-pro`. The report builder, optional: `plugin:altegio-data-readonly:altegio-analytics` in `/mcp`, or `codex mcp login altegio-analytics`. It is in alpha and works only in Locations where Altegio has switched it on; its sign-in grants every Location where the account has the report-builder right, with both rights, "View analytics" and "Manage analytics reports"
 - **First prompt:** `How many appointments did each team member have last week?`
 - **Verified on:** Claude Code 2.1.347 with `altegio-data` and Codex CLI 0.172.0 with `altegio-data-readonly`, 16 December 2026
+- **Verified in Antigravity:** Antigravity CLI 1.6.1, `altegio-data-readonly` 0.3.1, 24 December 2026: sign-in at `mcp.alteg.io` under the short names passes for all three connections; all 92 tools of `pro`, 14 of `analytics` and the one of `knowledge` are there; the first prompt, asked for one named test Location, gave the numbers Altegio holds; a question to the report builder and a question to the help center were answered through their own connections. With the data connection pointed at a test server, 22 December 2026, a request to cancel an appointment got the answer that the connection is read-only. Not run: questions to `altegio-data`, and the Antigravity desktop app
 
 ### Connection only
 
@@ -189,4 +193,4 @@ What the portal pages promise beyond this version. Each line has a date and an o
 | Four more skills for building apps in `altegio-ai-toolkit`: create an app, app screens, review checklist, Marketplace listing | 18 December 2026 | Altegio developer tools |
 | Example apps on GitHub | 18 December 2026 | Altegio developer tools |
 | `/add-plugin altegio-ai-toolkit` in Cursor | After the Cursor marketplace accepts the plugin | Cursor marketplace review |
-| Gemini CLI and Antigravity CLI | After installation and sign-in are verified in each | Altegio developer tools |
+| Gemini CLI, and `altegio-ai-toolkit` in Antigravity | After installation and sign-in are verified in each | Altegio developer tools |

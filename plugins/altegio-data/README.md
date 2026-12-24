@@ -49,6 +49,16 @@ claude plugin install altegio-data --marketplace altegio/agent-plugins
 
 For older Claude Code and for Codex, including sign-in, update and removal, see the [repository README](../../README.md). The steps are the same as for Altegio AI Toolkit, with `altegio-data` as the plugin and `altegio-pro`, `altegio-knowledge` and `altegio-analytics` as the connections.
 
+### Antigravity
+
+```bash
+agy plugin install https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-data
+```
+
+In Antigravity the plugin is called `altegio`, and its connections are `pro`, `knowledge` and `analytics`. The names are short because Antigravity leaves out every tool whose full name, with the plugin and the connection in it, is longer than 64 characters.
+
+To sign in, run `/plugin`, expand `altegio` under Installed and choose Sign in. To update, run the install command again. To remove, run `agy plugin uninstall altegio`.
+
 ### Cursor
 
 Use Node.js 22.20 or later.

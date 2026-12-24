@@ -45,6 +45,21 @@ CATALOGS_WITH_VERSION = (
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
 )
+# With this pair Antigravity takes the plugin as it is; without it Antigravity converts the Claude Code plugin.
+ANTIGRAVITY_MANIFEST = ".antigravity-plugin/plugin.json"
+ANTIGRAVITY_MCP_CONFIG = "mcp_config.json"
+# Antigravity names a tool mcp_<plugin>_<connection>_<tool> and drops, without a word to the person,
+# every tool whose name is longer than this. So the plugin and its connections have short names there.
+ANTIGRAVITY_TOOL_NAME_MAX = 64
+# The plugins offered for Antigravity and their names there. A plugin that is not here must not have the pair.
+ANTIGRAVITY_PLUGINS = {"altegio-data": "altegio", "altegio-data-readonly": "altegio-ro"}
+# The longest tool name of each address, as Antigravity CLI 1.6.1 listed them on 22 December 2026.
+LONGEST_TOOL_NAME = {
+    "https://mcp.alteg.io/pro": 44,
+    "https://mcp.alteg.io/pro/readonly": 44,
+    "https://mcp.alteg.io/analytics": 31,
+    "https://mcp.alteg.io/knowledge": 21,
+}
 SKIPPED_DIRS = {".git", "node_modules", "__pycache__"}
 SERVER_KEYS = {"type", "url"}
 # Claude Code files the sign-in of a connection under its settings, headers included: a changed
@@ -434,7 +449,7 @@ def check_composition(root: Path) -> list[Problem]:
             problems.append(Problem(name, "connections must be declared in the plugin's .mcp.json, not in the catalog"))
 
     for plugin in plugin_dirs(root):
-        known_json = {plugin / name for name in PLUGIN_MANIFESTS} | {plugin / MCP_CONFIG}
+        known_json = {plugin / name for name in (*PLUGIN_MANIFESTS, MCP_CONFIG, ANTIGRAVITY_MANIFEST, ANTIGRAVITY_MCP_CONFIG)}
         for path in sorted(plugin.rglob("*")):
             parts = path.relative_to(plugin).parts
             file = rel(root, path)
@@ -450,7 +465,7 @@ def check_composition(root: Path) -> list[Problem]:
             elif is_program(path):
                 problems.append(Problem(file, PROGRAMS_RULE))
             elif path.suffix.lower() == ".json" and path not in known_json and parts[0] not in {SKILLS_DIR, "evals"}:
-                problems.append(Problem(file, "unexpected settings file: a plugin is configured only by its three manifests and .mcp.json"))
+                problems.append(Problem(file, "unexpected settings file: a plugin is configured only by its manifests, .mcp.json and mcp_config.json"))
             elif path.suffix.lower() == ".md" and parts[0] != "evals" and runs_on_load(path):
                 problems.append(Problem(file, "commands that run when the text is loaded (!`...`) are not allowed in a plugin"))
 
@@ -468,6 +483,72 @@ def check_composition(root: Path) -> list[Problem]:
 
         if (plugin / MCP_CONFIG).is_file():
             problems += check_mcp_config(root, plugin / MCP_CONFIG)
+        problems += check_antigravity(root, plugin)
+    return problems
+
+
+def antigravity_connections(path: Path) -> dict[str, object] | None:
+    """The connections .mcp.json declares, as Antigravity gets them: altegio-pro-readonly becomes pro."""
+    data = read_object(path)
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    if not isinstance(servers, dict) or not all(isinstance(config, dict) for config in servers.values()):
+        return None
+    renamed = {
+        name.removeprefix("altegio-").removesuffix(READ_ONLY_SUFFIX): {key: config[key] for key in ("url", "headers") if key in config}
+        for name, config in servers.items()
+    }
+    return renamed if len(renamed) == len(servers) else None
+
+
+def check_antigravity(root: Path, plugin: Path) -> list[Problem]:
+    manifest, connections = plugin / ANTIGRAVITY_MANIFEST, plugin / ANTIGRAVITY_MCP_CONFIG
+    name = ANTIGRAVITY_PLUGINS.get(plugin.name)
+    if name is None:
+        return [
+            Problem(rel(root, path), "the plugin is not listed in ANTIGRAVITY_PLUGINS in scripts/check.py")
+            for path in (manifest, connections) if path.is_file()
+        ]
+    problems = [
+        Problem(rel(root, path), "is missing: without it Antigravity leaves out most tools of the plugin")
+        for path in (manifest, connections) if not path.is_file()
+    ]
+    if problems:
+        return problems
+
+    data, config = read_object(manifest), read_object(connections)
+    for path, value in ((manifest, data), (connections, config)):
+        if isinstance(value, str):
+            problems.append(Problem(rel(root, path), f"invalid manifest: {value}"))
+    if problems:
+        return problems
+
+    file = rel(root, manifest)
+    for key in sorted(set(forbidden_keys(data))):
+        problems.append(Problem(file, FORBIDDEN_KEYS[key]))
+    claude = read_object(plugin / PLUGIN_MANIFESTS[0])
+    version = claude.get("version") if isinstance(claude, dict) else None
+    if data.get("version") != version:
+        problems.append(Problem(file, f"version {data.get('version')} differs from {version} in {rel(root, plugin / PLUGIN_MANIFESTS[0])}"))
+    if data.get("name") != name:
+        problems.append(Problem(file, f"name {data.get('name')!r} differs from {name!r} in ANTIGRAVITY_PLUGINS in scripts/check.py"))
+
+    file = rel(root, connections)
+    servers = antigravity_connections(plugin / MCP_CONFIG)
+    if servers is None:
+        return [*problems, Problem(file, f"cannot be compared with {MCP_CONFIG}: it is missing, is invalid or has two connections with one name in Antigravity")]
+    if config != {"mcpServers": servers}:
+        return [*problems, Problem(file, f"must declare the connections of {MCP_CONFIG} with url and headers alone: {json.dumps(servers)}")]
+    for server, settings in servers.items():
+        longest = LONGEST_TOOL_NAME.get(str(settings.get("url")))
+        if longest is None:
+            problems.append(Problem(file, f"server {server!r}: add the longest tool name of {settings.get('url')!r} to LONGEST_TOOL_NAME in scripts/check.py"))
+            continue
+        length = len(f"mcp_{name}_{server}_") + longest
+        if length > ANTIGRAVITY_TOOL_NAME_MAX:
+            problems.append(Problem(file, (
+                f"server {server!r}: tool names reach {length} characters with the plugin name {name!r}, "
+                f"and Antigravity drops every tool over {ANTIGRAVITY_TOOL_NAME_MAX}: use shorter names"
+            )))
     return problems
 
 

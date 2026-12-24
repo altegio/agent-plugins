@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "pro": {
+      "url": "https://mcp.alteg.io/pro/readonly",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      }
+    },
+    "knowledge": {
+      "url": "https://mcp.alteg.io/knowledge",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      }
+    },
+    "analytics": {
+      "url": "https://mcp.alteg.io/analytics",
+      "headers": {
+        "X-Altegio-Plugin": "altegio-data-readonly"
+      }
+    }
+  }
+}

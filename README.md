@@ -26,7 +26,7 @@ Altegio AI Toolkit gives your agent three connections to Altegio and four skills
 
 No plugin here contains keys, scripts or programs, and none collects anything on your machine. A plugin tells Altegio one thing about itself: each of its connections to `mcp.alteg.io` sends the name of the plugin in the header `X-Altegio-Plugin`, so that Altegio can tell a connection of the plugin from one added by hand. The header holds the name of the plugin and nothing else. What a plugin reads from Altegio and changes there goes through its connections. When you ask Altegio AI Toolkit to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
 
-In Claude Code and Codex, you install, update, remove and sign in to the data plugins the same way as Altegio AI Toolkit: put their name in place of `altegio-ai-toolkit` in the commands and sign-in steps below, and their connection names in place of the toolkit's. Their connections and Cursor commands are in their own README.
+In Claude Code and Codex, you install, update, remove and sign in to the data plugins the same way as Altegio AI Toolkit: put their name in place of `altegio-ai-toolkit` in the commands and sign-in steps below, and their connection names in place of the toolkit's. Their connections, and the commands for Antigravity and Cursor, are in their own README. Altegio AI Toolkit is not ready for Antigravity yet.
 
 ## Install
 

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "altegio-ro",
+  "displayName": "Altegio Data (read-only)",
+  "description": "Altegio Data, read-only edition. Connects your business data without the right to change it, and adds skills for reports, finding clients, schedules and exports.",
+  "version": "0.3.1",
+  "author": {
+    "name": "Altegio"
+  },
+  "homepage": "https://developer.alteg.io",
+  "repository": "https://github.com/altegio/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "altegio",
+    "mcp",
+    "reports",
+    "clients",
+    "schedule",
+    "export"
+  ],
+  "logo": "icon.png",
+  "suggestedPrompts": [
+    "How many appointments did each team member have last week?"
+  ]
+}

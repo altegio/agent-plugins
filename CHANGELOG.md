@@ -2,6 +2,14 @@
 
 Each plugin release has one line per change. Versions follow the form 1.2.3.
 
+## altegio-data-readonly 0.3.1 and altegio-data 0.3.1 — 22 December 2026
+
+- Both plugins have a manifest and a connection file for Antigravity. There they are called `altegio-ro` and `altegio`, with the connections `pro`, `knowledge` and `analytics`. Antigravity converts a Claude Code plugin by itself, but it names a tool after the plugin, the connection and the tool, and leaves out every name longer than 64 characters: in `altegio-data-readonly` 0.3.0 it kept 21 of 92 tools of Altegio Pro, 2 of 14 of the report builder and none of the help center.
+- With the short names Antigravity CLI 1.6.1 keeps all 92 tools of Altegio Pro. By the length of their names, the tools of the report builder and the help center fit too.
+- If you installed one of the plugins in Antigravity before this version, remove it with `agy plugin uninstall altegio-data-readonly` or `agy plugin uninstall altegio-data`, install it again and sign in again.
+- The skills, and the plugins in Claude Code, Codex and Cursor, are unchanged.
+- `scripts/check.py` fails when a data plugin has no Antigravity files, when a tool name there is too long, or when the connections differ from `.mcp.json`.
+
 ## altegio-data-readonly 0.3.0 and altegio-data 0.3.0 — 18 December 2026
 
 - Both plugins carry a third connection, `altegio-analytics`, the report builder at `https://mcp.alteg.io/analytics`, so that one plugin gives Altegio Pro, the help center and the report builder. `altegio-report` already uses the report builder for the numbers Altegio Pro does not have and falls back to Altegio Pro without it. The connection is optional, with its own sign-in in the browser.
