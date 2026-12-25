@@ -21,7 +21,7 @@ If the program is already written, that is, the project has the code and `AGENTS
    1. Only when the person asked to skip the steps on way C, D or E, these two sentences, first and word for word (in the language of the person): "Short path: I skipped the requirements file, the plan file and the test cases." and "The program runs on your computer for now; putting it on the internet is a separate step."
    2. Which file is written, and that it has not been run against Altegio yet.
    3. How many calls to Altegio match the API description, as a count: "2 of 2".
-   4. What the person does themselves: each step from line 5 of the plan, with the name of the environment variable for each secret. For the step "create the app" on way C or D follow "The app of ways C and D". Say that the file `.env` lies next to the program, that a file whose name starts with a dot may be hidden in the file manager, and that each value goes right after the sign `=` of its line. Secrets go into the file `.env`. They never go into the chat.
+   4. What the person does themselves: each step from line 5 of the plan, with the name of the environment variable for each secret. For the step "create the app" on way C or D follow "The app of ways C and D". For the step that saves the place of a screen inside Altegio follow `references/screen-place.md` of this skill. Say that the file `.env` lies next to the program, that a file whose name starts with a dot may be hidden in the file manager, and that each value goes right after the sign `=` of its line. Secrets go into the file `.env`. They never go into the chat.
    5. The last line: Say "run" when this is done, and I will run it once.
 
 For a script that posts the plan for the day to a chat, the message is:
