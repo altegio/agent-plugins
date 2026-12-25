@@ -31,6 +31,9 @@ ALLOWED_MCP_HOSTS = {"developer.alteg.io", "mcp.alteg.io"}
 MCP_URL = re.compile(r"https://([a-z0-9.-]+)(/[A-Za-z0-9._~/-]*)?")
 PORTAL_MCP_ENDPOINT = "https://developer.alteg.io/mcp"
 MCP_CONFIG = ".mcp.json"
+# The connections for Codex, in a plugin whose .mcp.json has to stay free of the settings only Codex reads.
+CODEX_MCP_CONFIG = ".codex-mcp.json"
+CODEX_MANIFEST = ".codex-plugin/plugin.json"
 PLUGIN_MANIFESTS = (
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
@@ -60,12 +63,21 @@ LONGEST_TOOL_NAME = {
     "https://mcp.alteg.io/analytics": 31,
     "https://mcp.alteg.io/knowledge": 21,
 }
+# The plugins submitted to Anthropic's plugin directory. From an organization without the Verified status it takes
+# no file named AGENTS.md and no setting outside its list in .mcp.json, and it limits the number and the size of files.
+DIRECTORY_PLUGINS = {"altegio-ai-toolkit"}
+DIRECTORY_MAX_FILES = 512
+DIRECTORY_MAX_BYTES = 500 * 1024
+DIRECTORY_REFUSED_NAMES = {"agents.md"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+EVALS_DIR = "evals"
 SKIPPED_DIRS = {".git", "node_modules", "__pycache__"}
 SERVER_KEYS = {"type", "url"}
 # Claude Code files the sign-in of a connection under its settings, headers included: a changed
 # value signs every person out. So the marker is the name of the plugin alone, never a version.
 MARKER_HOST = "mcp.alteg.io"
 MARKER_HEADER = "X-Altegio-Plugin"
+# Claude Code and Cursor send "headers"; Codex sends "http_headers".
 MARKER_KEYS = ("headers", "http_headers")
 SKILLS_DIR = "skills"
 SKILL_MAX_LINES = 500
@@ -339,7 +351,10 @@ def release_notes(root: Path) -> list[str]:
 
 
 def local_run_output(parts: tuple[str, ...]) -> bool:
-    return any(pair == ("evals", "results") for pair in zip(parts, parts[1:]))
+    """The results of an eval run: evals/<plugin>/results, or evals/results inside a plugin."""
+    if parts[0] == EVALS_DIR:
+        return len(parts) > 2 and parts[2] == "results"
+    return any(pair == (EVALS_DIR, "results") for pair in zip(parts, parts[1:]))
 
 
 def repo_files(root: Path) -> Iterable[Path]:
@@ -407,18 +422,25 @@ def address_problem(server: str, config: object) -> str | None:
     return None
 
 
-def server_problem(server: str, config: object, plugin: str) -> str | None:
+def marker_keys(plugin: Path, name: str) -> tuple[str, ...]:
+    """The settings that carry the plugin marker in this file: one per file when Codex has a file of its own."""
+    if name == CODEX_MCP_CONFIG:
+        return ("http_headers",)
+    return ("headers",) if (plugin / CODEX_MCP_CONFIG).is_file() or plugin.name in DIRECTORY_PLUGINS else MARKER_KEYS
+
+
+def server_problem(server: str, config: object, plugin: str, keys: tuple[str, ...] = MARKER_KEYS) -> str | None:
     problem = address_problem(server, config)
     if problem:
         return problem
-    extra = sorted(set(config) - SERVER_KEYS - set(MARKER_KEYS))
+    extra = sorted(set(config) - SERVER_KEYS - set(keys))
     if extra:
         return f"server {server!r} has the setting {extra[0]!r}; only type, url and the plugin marker are allowed"
     if MCP_URL.fullmatch(config["url"]).group(1) != MARKER_HOST:
-        sent = sorted(set(config) & set(MARKER_KEYS))
+        sent = sorted(set(config) & set(keys))
         return f"server {server!r} has the setting {sent[0]!r}; the plugin marker goes only to {MARKER_HOST}" if sent else None
     marker = {MARKER_HEADER: plugin}
-    for key in MARKER_KEYS:
+    for key in keys:
         if config.get(key) != marker:
             return f"server {server!r}: {key} must be exactly {json.dumps(marker)}, the name of the plugin and nothing else"
     return None
@@ -432,8 +454,31 @@ def check_mcp_config(root: Path, path: Path) -> list[Problem]:
     servers = data.get("mcpServers")
     if set(data) != {"mcpServers"} or not isinstance(servers, dict):
         return [Problem(file, "invalid manifest: the only top-level key must be mcpServers, an object")]
-    problems = (server_problem(server, config, path.parent.name) for server, config in servers.items())
+    keys = marker_keys(path.parent, path.name)
+    problems = (server_problem(server, config, path.parent.name, keys) for server, config in servers.items())
     return [Problem(file, problem) for problem in problems if problem]
+
+
+def connection_addresses(path: Path) -> dict[str, object] | None:
+    data = read_object(path)
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    if not isinstance(servers, dict) or not all(isinstance(config, dict) for config in servers.values()):
+        return None
+    return {name: config.get("url") for name, config in servers.items()}
+
+
+def check_codex_connections(root: Path, plugin: Path) -> list[Problem]:
+    """Codex gets the same connections as the other agents, each with the plugin marker."""
+    codex = plugin / CODEX_MCP_CONFIG
+    file = rel(root, codex)
+    if not codex.is_file():
+        if plugin.name not in DIRECTORY_PLUGINS:
+            return []
+        return [Problem(file, f"is missing: Codex reads the plugin marker from http_headers, which {MCP_CONFIG} of this plugin must not have")]
+    problems = check_mcp_config(root, codex)
+    if connection_addresses(codex) != connection_addresses(plugin / MCP_CONFIG):
+        problems.append(Problem(file, f"must have the connections of {MCP_CONFIG}: the same names and addresses"))
+    return problems
 
 
 def check_composition(root: Path) -> list[Problem]:
@@ -449,7 +494,10 @@ def check_composition(root: Path) -> list[Problem]:
             problems.append(Problem(name, "connections must be declared in the plugin's .mcp.json, not in the catalog"))
 
     for plugin in plugin_dirs(root):
-        known_json = {plugin / name for name in (*PLUGIN_MANIFESTS, MCP_CONFIG, ANTIGRAVITY_MANIFEST, ANTIGRAVITY_MCP_CONFIG)}
+        known_json = {
+            plugin / name
+            for name in (*PLUGIN_MANIFESTS, MCP_CONFIG, CODEX_MCP_CONFIG, ANTIGRAVITY_MANIFEST, ANTIGRAVITY_MCP_CONFIG)
+        }
         for path in sorted(plugin.rglob("*")):
             parts = path.relative_to(plugin).parts
             file = rel(root, path)
@@ -464,9 +512,9 @@ def check_composition(root: Path) -> list[Problem]:
                 problems.append(Problem(file, HOOKS_RULE))
             elif is_program(path):
                 problems.append(Problem(file, PROGRAMS_RULE))
-            elif path.suffix.lower() == ".json" and path not in known_json and parts[0] not in {SKILLS_DIR, "evals"}:
-                problems.append(Problem(file, "unexpected settings file: a plugin is configured only by its manifests, .mcp.json and mcp_config.json"))
-            elif path.suffix.lower() == ".md" and parts[0] != "evals" and runs_on_load(path):
+            elif path.suffix.lower() == ".json" and path not in known_json and parts[0] not in {SKILLS_DIR, EVALS_DIR}:
+                problems.append(Problem(file, "unexpected settings file: a plugin is configured only by its manifests, .mcp.json, .codex-mcp.json and mcp_config.json"))
+            elif path.suffix.lower() == ".md" and parts[0] != EVALS_DIR and runs_on_load(path):
                 problems.append(Problem(file, "commands that run when the text is loaded (!`...`) are not allowed in a plugin"))
 
         for name in PLUGIN_MANIFESTS:
@@ -476,14 +524,62 @@ def check_composition(root: Path) -> list[Problem]:
                 continue
             for key in sorted(set(forbidden_keys(data))):
                 problems.append(Problem(rel(root, path), FORBIDDEN_KEYS[key]))
-            if data.get("mcpServers", f"./{MCP_CONFIG}") != f"./{MCP_CONFIG}":
-                problems.append(Problem(rel(root, path), f"mcpServers must point to ./{MCP_CONFIG}"))
+            # Without the path Codex reads .mcp.json, where a plugin with a file for Codex has no marker for it.
+            own_file = name == CODEX_MANIFEST and (plugin / CODEX_MCP_CONFIG).is_file()
+            expected = f"./{CODEX_MCP_CONFIG if own_file else MCP_CONFIG}"
+            if data.get("mcpServers", f"./{MCP_CONFIG}") != expected:
+                problems.append(Problem(rel(root, path), f"mcpServers must point to {expected}"))
             if data.get("skills", f"./{SKILLS_DIR}/") not in {f"./{SKILLS_DIR}/", f"./{SKILLS_DIR}"}:
                 problems.append(Problem(rel(root, path), f"skills must point to ./{SKILLS_DIR}/"))
 
         if (plugin / MCP_CONFIG).is_file():
             problems += check_mcp_config(root, plugin / MCP_CONFIG)
+        problems += check_codex_connections(root, plugin)
         problems += check_antigravity(root, plugin)
+    return problems
+
+
+def check_evals(root: Path) -> list[Problem]:
+    """Eval cases outside the plugin: evals/<plugin>, for a plugin of this catalog, without programs or links."""
+    base = root / EVALS_DIR
+    if not base.is_dir():
+        return []
+    problems: list[Problem] = []
+    plugins = {plugin.name for plugin in plugin_dirs(root)}
+    for suite in sorted(base.iterdir()):
+        if suite.name.startswith("."):
+            continue
+        if suite.name not in plugins:
+            problems.append(Problem(rel(root, suite), f"plugins/{suite.name} does not exist: evals/ has one folder per plugin"))
+        elif (root / "plugins" / suite.name / EVALS_DIR).exists():
+            problems.append(Problem(rel(root, suite), f"plugins/{suite.name}/{EVALS_DIR} exists too: keep the cases of a plugin in one place"))
+    for path in repo_files(root):
+        if path.relative_to(root).parts[0] != EVALS_DIR:
+            continue
+        if path.is_symlink():
+            problems.append(Problem(rel(root, path), "symbolic links are not allowed in the eval cases"))
+        elif is_program(path):
+            problems.append(Problem(rel(root, path), "scripts and programs are not allowed in the eval cases"))
+    return problems
+
+
+def check_directory_plugins(root: Path) -> list[Problem]:
+    """What Anthropic's plugin directory refuses and `claude plugin validate --profile directory` does not report."""
+    problems: list[Problem] = []
+    for plugin in plugin_dirs(root):
+        if plugin.name not in DIRECTORY_PLUGINS:
+            continue
+        files = [path for path in repo_files(root) if path.is_relative_to(plugin)]
+        for path in files:
+            if path.name.lower() in DIRECTORY_REFUSED_NAMES:
+                problems.append(Problem(rel(root, path), f"the plugin directory takes no file named {path.name}: give it another name"))
+        size = sum(path.stat().st_size for path in files if path.suffix.lower() not in IMAGE_SUFFIXES)
+        if len(files) > DIRECTORY_MAX_FILES:
+            problems.append(Problem(rel(root, plugin), f"{len(files)} files; the plugin directory takes at most {DIRECTORY_MAX_FILES}"))
+        if size > DIRECTORY_MAX_BYTES:
+            problems.append(Problem(rel(root, plugin), f"{size} bytes without images; the plugin directory takes at most {DIRECTORY_MAX_BYTES}"))
+        if (plugin / EVALS_DIR).exists():
+            problems.append(Problem(rel(root, plugin / EVALS_DIR), f"eval cases of this plugin belong in {EVALS_DIR}/{plugin.name}, outside the plugin"))
     return problems
 
 
@@ -978,6 +1074,8 @@ def run(root: Path, offline: bool = False, notes: list[str] | None = None) -> li
         ("release versions", check_release_versions),
         ("secrets", check_secrets),
         ("composition", check_composition),
+        ("evals", check_evals),
+        ("plugin directory", check_directory_plugins),
         ("skills", check_skills),
         ("skill sizes", check_skill_sizes),
         ("editions", check_editions),

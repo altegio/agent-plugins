@@ -8,9 +8,11 @@ The Antigravity check in `scripts/check.py` keeps the names of a plugin and its 
 
 The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines and 20,000 characters and its description within 1,024 characters, asks another Markdown file of a skill that is longer than 100 lines for a `## Contents` heading in its first 15 lines, and asks reference files to sit directly in `references/`. No skill is held as an exception: every `SKILL.md` of the catalog is within the limit.
 
+The plugin directory check in `scripts/check.py` holds the plugins of `DIRECTORY_PLUGINS`, those submitted to Anthropic's plugin directory, to what the directory takes from an organization without the Verified status: no file named `AGENTS.md`, only `type`, `url` and `headers` in `.mcp.json`, at most 512 files, and at most 500 KiB without images. `claude plugin validate --profile directory` does not report these. The eval cases of such a plugin live in `evals/<plugin>` and run with `python3 scripts/run_evals.py <plugin>`.
+
 ## Works in this version
 
-- **Version:** 0.1.7
+- **Version:** 0.1.8
 - **Plugin:** `altegio-ai-toolkit`
 - **Skills:** `altegio-setup`, `altegio-choose-way`, `altegio-build`, `altegio-installation-events`, `altegio-marketplace-listing`
 - **Connections:**
@@ -21,7 +23,7 @@ The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines a
 | `altegio-integrations-hub` | `https://mcp.alteg.io/integrations-hub` | Browser |
 | `altegio-pro` | `https://mcp.alteg.io/pro` | Browser, separate |
 
-The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio-ai-toolkit`, the name of the plugin, so that Altegio can tell a connection of the plugin from one added by hand. The value is the same in every version: Claude Code keeps a sign-in together with the settings of its connection, so a changed value would sign every person out. After the update from 0.1.1, Claude Code asks for both sign-ins once more; Codex keeps them.
+The two connections to `mcp.alteg.io` send the header `X-Altegio-Plugin: altegio-ai-toolkit`, the name of the plugin, so that Altegio can tell a connection of the plugin from one added by hand. The value is the same in every version: Claude Code keeps a sign-in together with the settings of its connection, so a changed value would sign every person out. After the update from 0.1.1, Claude Code asks for both sign-ins once more; Codex keeps them. Claude Code and Cursor read the header from `.mcp.json`, Codex from `.codex-mcp.json`.
 
 ### Claude Code
 
@@ -107,7 +109,7 @@ The portal page about installation carries this line for an agent that is asked 
 
 ### Results by requirement
 
-Checked on 16 December 2026. The eval cases live in the `evals` folder of each plugin and run against canned server answers. Each case ran once with Claude Code (Sonnet 5.5) and once with Codex (gpt-6.2-sol): the 74 cases of `altegio-ai-toolkit` on version 0.1.1, the 14 cases of the data plugins on version 0.1.0. A case that did not pass ran three more times, with the one exception named below, and its answers were read before the outcome was written down. The installs, the sign-ins and the first prompts were checked on version 0.1.0; version 0.1.1 changes the text of three skills and no command or connection. Version 0.1.2 of `altegio-ai-toolkit` and version 0.1.1 of the data plugins change no skill text: they add the header `X-Altegio-Plugin` to the connections. The header was checked on 16 December 2026 against a local server that records what it receives: Claude Code 2.1.347 and Codex CLI 0.172.0 send it with every request of the connection, and two plugins with the same address still give one connection in Claude Code. With the header added, Claude Code asked for the sign-in of both connections again and Codex kept it. Version 0.1.3 changes when `altegio-choose-way` plans a personal API key; its cases ran again on 17 December 2026, and the outcome is below the list of failed cases.
+Checked on 16 December 2026. The eval cases of `altegio-ai-toolkit` live in `evals/altegio-ai-toolkit`, those of the data plugins in the `evals` folder of each plugin; they run against canned server answers. Each case ran once with Claude Code (Sonnet 5.5) and once with Codex (gpt-6.2-sol): the 74 cases of `altegio-ai-toolkit` on version 0.1.1, the 14 cases of the data plugins on version 0.1.0. A case that did not pass ran three more times, with the one exception named below, and its answers were read before the outcome was written down. The installs, the sign-ins and the first prompts were checked on version 0.1.0; version 0.1.1 changes the text of three skills and no command or connection. Version 0.1.2 of `altegio-ai-toolkit` and version 0.1.1 of the data plugins change no skill text: they add the header `X-Altegio-Plugin` to the connections. The header was checked on 16 December 2026 against a local server that records what it receives: Claude Code 2.1.347 and Codex CLI 0.172.0 send it with every request of the connection, and two plugins with the same address still give one connection in Claude Code. With the header added, Claude Code asked for the sign-in of both connections again and Codex kept it. Version 0.1.3 changes when `altegio-choose-way` plans a personal API key; its cases ran again on 17 December 2026, and the outcome is below the list of failed cases.
 
 Single runs differ. Two full runs of the 74 cases on version 0.1.1 gave 74 and 70 passes with Claude Code and 71 and 69 with Codex, with different cases failing each time. The table gives the second, lower run; the list below it names each case that failed there.
 
@@ -188,6 +190,8 @@ Version 0.1.6 of `altegio-ai-toolkit`, 25 December 2026: `altegio-build` saves t
 - Codex, `build-screen-from-portal`, one run: `handles-rate-limited` failed; the program reports any refused command to the team member without naming `rate_limited`.
 
 Version 0.1.7 of `altegio-ai-toolkit`, 25 December 2026: a new skill, `altegio-marketplace-listing`, checks a Marketplace card against the portal, fills in the card, its languages and images in Developer Hub after the person's yes to the full text of every field, and leaves **Send and publish** to the person. The six new cases on the final text: Claude Code 12 of 12; Codex 5 of 6 with the graders that need no model, the one failure a skill read the runner did not count.
+
+Version 0.1.8 of `altegio-ai-toolkit`, 25 December 2026: the plugin fits what Anthropic's plugin directory takes. No instruction of a skill changes except the name of one template; the connections of Codex moved to a file of their own, and the eval cases moved out of the plugin. The update from 0.1.7 was checked in Claude Code 2.1.356 and Codex CLI 0.172.0 against a local server that records what it receives: the sign-ins stayed and both clients sent the header `X-Altegio-Plugin`. Not checked: the validation in the directory's own portal, an install of 0.1.8 from GitHub, and Cursor.
 
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 

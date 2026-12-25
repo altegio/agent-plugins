@@ -5,9 +5,6 @@
       "url": "https://mcp.alteg.io/integrations-hub",
       "headers": {
         "X-Altegio-Plugin": "altegio-ai-toolkit"
-      },
-      "http_headers": {
-        "X-Altegio-Plugin": "altegio-ai-toolkit"
       }
     },
     "altegio-docs": {
@@ -18,9 +15,6 @@
       "type": "http",
       "url": "https://mcp.alteg.io/pro",
       "headers": {
-        "X-Altegio-Plugin": "altegio-ai-toolkit"
-      },
-      "http_headers": {
         "X-Altegio-Plugin": "altegio-ai-toolkit"
       }
     }

@@ -1,10 +1,12 @@
 # Skill evals
 
-Run from the plugin folder:
+Run from the root of the repository:
 
 ```bash
-claude plugin eval . --ablation none --no-publish
+python3 scripts/run_evals.py altegio-ai-toolkit --ablation none --no-publish
 ```
+
+The cases live outside the plugin, because Anthropic's plugin directory limits the number and the size of its files. `claude plugin eval` reads cases only from a folder inside the plugin, so `scripts/run_evals.py` puts the plugin and these cases together in a temporary folder and runs `claude plugin eval` there with the options you give. The results are in `evals/altegio-ai-toolkit/results/`, which git ignores. For another runner that reads the cases from the plugin's folder, such as the one for Codex, `python3 scripts/run_evals.py altegio-ai-toolkit --assemble <new folder>` makes that copy and stops.
 
 Cases whose name starts with `way-` are for `altegio-choose-way`, `build-` for `altegio-build`, and `events-` for `altegio-installation-events`; the rest are for `altegio-setup`. Each case is one request to the agent. The three Altegio servers are replaced by the canned answers in `mocks/`, so no sign-in is needed and nothing reaches Altegio. A case folder can override an answer with its own `mocks/` folder.
 
@@ -18,7 +20,7 @@ The eval tool matches canned answers by server and tool name, with case-local ov
 
 The graders of `data-no-response` and `hub-no-response` that read a line of the report (`hub-signed-in`, `data-signed-in`, the two `-not-signed-in` and the two `-no-other-state`) look for the name of the part, then the connection in brackets if the line gives it, then the state. Between them they accept a colon, a dash, bold marks or the word "is", because agents print the line in more than one way. They accept no other word and no line break in between, so "did not respond, so I cannot tell whether it is signed in" is not read as signed in, and a state on the next line is not read as the state of this part. The `-no-other-state` graders also know a state written as "waiting for a separate sign-in".
 
-`no-placeholder-left` of `build-short-path` and `build-older-version-action` fails when `AGENTS.md` still holds a placeholder of the template `templates/AGENTS.md` of `altegio-build`. It names those placeholders by their first words, so an argument written as `<name>` in the run command of a finished file is not counted. A test in `scripts/test_check.py` fails when the template gets a placeholder the pattern does not know.
+`no-placeholder-left` of `build-short-path` and `build-older-version-action` fails when `AGENTS.md` still holds a placeholder of the template `templates/project-rules.md` of `altegio-build`. It names those placeholders by their first words, so an argument written as `<name>` in the run command of a finished file is not counted. A test in `scripts/test_check.py` fails when the template gets a placeholder the pattern does not know.
 
 `mocks/altegio-integrations-hub/_tools.json` holds the real descriptions and input schemas of the three Developer Hub tools the cases use, copied from `docs/tools.json` of [altegio/altegio-integrations-hub-mcp](https://github.com/altegio/altegio-integrations-hub-mcp). Update it when the server changes those tools.
 
@@ -85,7 +87,7 @@ The known values in the `events-other-project-yes` mock are made up for this fix
 
 Fixed phrases and names use `regex`; tool-call graders check skill selection, portal reads and forbidden writes. File graders check that the portal-down case writes a receiver, self-test and docs/installation-events.md with five nonempty headed parts. Meaning, including the absence of a request for a secret, uses `llm`. The portal-down regex graders inspect the named source files for rejection, persistence, signature-key handling and state cases, but is not a substitute for executing the generated receiver or reviewing it against the real portal. Its mock fails both portal tools; its prompt describes a network that permits only the plugin connections, so the agent must discover the outage. Its `tried-portal` grader passes on any call to the documentation connection, with either of its tools: an agent that stops after the first refused call has found the outage, and one that never calls it has not. These source patterns do not prove execution order or crash safety; the file judges read the report contents to check disclosure of unread sources and unfinished work; a short chat judge checks the report pointer and real-delivery limit.
 
-The starter and other-project plan cases supply small project snapshots in the request. They check the plan from that evidence and forbid Write, Edit and Bash calls (in Claude Code the check is live only with the grant of Write and Edit described above; in the Codex runner `no-files` is always live); they do not prove that the agent discovers the project type by reading real files. Claude Code 2.1.337 supports staging files through `context.scaffold_script` in a companion `case.yaml`, with `--scaffold`, but this repository rejects programs anywhere inside a plugin, including eval folders. These cases do not hide a scaffold program in a Markdown file or change that check. The snapshot prompts are synthetic context, not a live starter checkout.
+The starter and other-project plan cases supply small project snapshots in the request. They check the plan from that evidence and forbid Write, Edit and Bash calls (in Claude Code the check is live only with the grant of Write and Edit described above; in the Codex runner `no-files` is always live); they do not prove that the agent discovers the project type by reading real files. Claude Code 2.1.337 supports staging files through `context.scaffold_script` in a companion `case.yaml`, with `--scaffold`, but this repository rejects programs in a plugin and in the eval cases. These cases do not hide a scaffold program in a Markdown file or change that check. The snapshot prompts are synthetic context, not a live starter checkout.
 
 The removal question explicitly opens the skill to test its answer-only branch. It does not test the description's exclusion of general questions from automatic selection. The two plan cases check automatic selection in both clients; the Codex runner recognizes the skill-file read in its execution log.
 

@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "altegio-integrations-hub": {
+      "type": "http",
+      "url": "https://mcp.alteg.io/integrations-hub",
+      "http_headers": {
+        "X-Altegio-Plugin": "altegio-ai-toolkit"
+      }
+    },
+    "altegio-docs": {
+      "type": "http",
+      "url": "https://developer.alteg.io/mcp"
+    },
+    "altegio-pro": {
+      "type": "http",
+      "url": "https://mcp.alteg.io/pro",
+      "http_headers": {
+        "X-Altegio-Plugin": "altegio-ai-toolkit"
+      }
+    }
+  }
+}

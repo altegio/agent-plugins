@@ -70,7 +70,7 @@ Choose the language, the libraries and the files yourself. Do not ask about them
 Then create these three files and no other:
 
 - `docs/plan.md` from the file `templates/plan.md` of this skill, with `Status: draft` as the first line. It names each secret by its environment variable, never by its value.
-- `AGENTS.md` from the file `templates/AGENTS.md` of this skill, with `Path: full`. If the project already has `AGENTS.md`, keep every line of it and add the whole filled template below it as a new section.
+- `AGENTS.md` from the file `templates/project-rules.md` of this skill, with `Path: full`. If the project already has `AGENTS.md`, keep every line of it and add the whole filled template below it as a new section.
 - `CLAUDE.md` with one line: `@AGENTS.md`. That line makes Claude Code load the rules file. If the project already has `CLAUDE.md`, keep every line of it and add that line at the end.
 
 Then send one message with these parts: where the program will run; each choice you made, one line each: the language, the libraries, the files; and the last line: Is this plan right? Say "yes", or tell me what to change.
