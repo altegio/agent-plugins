@@ -1,0 +1,1 @@
+{"object": "list", "data": [{"object": "marketplace_app_frame", "place": "appointment", "is_enabled": false, "title": "Next visit", "url": "https://quiet-river-demo.trycloudflare.com/altegio/tab", "show_in_appointment": null, "menu_section": null}]}
