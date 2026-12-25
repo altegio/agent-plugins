@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'Save\b[^\n?]{0,90}\bplace\?'
+pattern: 'Save this place\?\**\s*$'
 flags: i
 ---
