@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'Save this place\?\**\s*$'
+pattern: '^[^?]*Save this place\?\**\s*$'
 flags: i
 ---
