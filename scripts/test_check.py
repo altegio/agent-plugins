@@ -627,6 +627,7 @@ class RunEvalsTest(RepoCase):
         self.assertFalse(inside.exists())
 
     def test_nothing_to_run_is_an_error(self) -> None:
+        (self.root / "evals").mkdir()
         for arguments in ([], ["--case", "x"], ["other"], [PLUGIN], [f"../plugins/{PLUGIN}"]):
             code, command, _ = self.run_evals(*arguments)
             self.assertEqual((code, command), (2, []), arguments)
