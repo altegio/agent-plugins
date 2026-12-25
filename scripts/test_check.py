@@ -1041,9 +1041,12 @@ class RepositoryTest(unittest.TestCase):
             skills = sorted(path.name for path in (plugin / "skills").iterdir())
             self.assertEqual(skills, ["altegio-export", "altegio-find-clients", "altegio-report", "altegio-schedule"], name)
 
-    def test_toolkit_has_its_four_skills(self) -> None:
+    def test_toolkit_has_its_five_skills(self) -> None:
         skills = sorted(path.name for path in (self.TOOLKIT / "skills").iterdir())
-        self.assertEqual(skills, ["altegio-build", "altegio-choose-way", "altegio-installation-events", "altegio-setup"])
+        self.assertEqual(
+            skills,
+            ["altegio-build", "altegio-choose-way", "altegio-installation-events", "altegio-marketplace-listing", "altegio-setup"],
+        )
         for name in skills:
             self.assertTrue((self.TOOLKIT / "skills" / name / "SKILL.md").is_file(), name)
 

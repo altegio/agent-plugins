@@ -6,13 +6,13 @@ This repository is the Altegio plugin catalog for coding agents. It holds three 
 
 | Plugin | For whom | What is inside |
 |---|---|---|
-| **Altegio AI Toolkit**, `altegio-ai-toolkit` | People who build apps for Altegio | Developer Hub, your business data, portal search and four skills for setting up and building apps. The rest of this page is about it |
+| **Altegio AI Toolkit**, `altegio-ai-toolkit` | People who build apps for Altegio | Developer Hub, your business data, portal search and five skills for setting up, building and listing apps. The rest of this page is about it |
 | **Altegio Data (read-only)**, [`altegio-data-readonly`](plugins/altegio-data-readonly/README.md) | People who ask questions about their business data | The data connection without the right to change anything, the report builder connection (optional, in alpha), and skills for reports, finding clients, schedules and exports |
 | **Altegio Data**, [`altegio-data`](plugins/altegio-data/README.md) | People who also change data while they chat | The same skills and report builder connection, and the data connection can change data |
 
 If you build apps and have Altegio AI Toolkit, add `altegio-data` to get the data skills. It uses the same `altegio-pro` connection as the toolkit, so you still have one data connection and one sign-in to business data.
 
-Altegio AI Toolkit gives your agent three connections to Altegio and four skills:
+Altegio AI Toolkit gives your agent three connections to Altegio and five skills:
 
 | Part | Name | What it does | Sign-in |
 |---|---|---|---|
@@ -23,6 +23,7 @@ Altegio AI Toolkit gives your agent three connections to Altegio and four skills
 | Skill | `altegio-choose-way` | When you want to build something on Altegio: asks up to five questions, chooses one of five ways and shows a plan of six lines before any code, including where the program runs and why | — |
 | Skill | `altegio-build` | Builds the program after you agree to the six-line plan, with requirements, a plan, test cases and checks on the full path. See the [build cycle](guides/build-cycle.md) | — |
 | Skill | `altegio-installation-events` | Makes your app know when a business installs, removes, freezes or pays for it: shows a four-line plan, then adds the handler or the receiver, runs the checks and writes the result into `docs/installation-events.md` | — |
+| Skill | `altegio-marketplace-listing` | Prepares your app's card for the Marketplace: checks every field against the portal, fills in the card, its languages and images in Developer Hub after your yes, and leaves sending it for review to you | — |
 
 No plugin here contains keys, scripts or programs, and none collects anything on your machine. A plugin tells Altegio one thing about itself: each of its connections to `mcp.alteg.io` sends the name of the plugin in the header `X-Altegio-Plugin`, so that Altegio can tell a connection of the plugin from one added by hand. The header holds the name of the plugin and nothing else. What a plugin reads from Altegio and changes there goes through its connections. When you ask Altegio AI Toolkit to build a program, your agent writes files in your project folder and runs the program and its tests there, by the skills `altegio-build` and `altegio-installation-events`.
 
@@ -56,7 +57,7 @@ codex plugin add altegio-ai-toolkit@altegio
 
 ### Cursor
 
-The command installs the four skills. You add the three connections in the Cursor MCP settings: MCP is the way an agent connects to outside tools. `npx skills` 1.9.1 needs Node.js 22.20 or later.
+The command installs the five skills. You add the three connections in the Cursor MCP settings: MCP is the way an agent connects to outside tools. `npx skills` 1.9.1 needs Node.js 22.20 or later.
 
 ```bash
 npx skills@1.9.1 add https://github.com/altegio/agent-plugins/tree/main/plugins/altegio-ai-toolkit -a cursor
@@ -124,7 +125,7 @@ If you have no developer account yet, the agent offers to register one. It asks 
 |---|---|
 | Claude Code | `claude plugin uninstall altegio-ai-toolkit@altegio` |
 | Codex | `codex plugin remove altegio-ai-toolkit@altegio` |
-| Cursor | `npx skills remove altegio-setup altegio-choose-way altegio-build altegio-installation-events`, then delete the three connections from the MCP settings; keep `altegio-pro` if you keep `altegio-data`, which uses it |
+| Cursor | `npx skills remove altegio-setup altegio-choose-way altegio-build altegio-installation-events altegio-marketplace-listing`, then delete the three connections from the MCP settings; keep `altegio-pro` if you keep `altegio-data`, which uses it |
 
 Removing the plugin removes its skills and its connections. A connection you added by hand stays until you remove it yourself.
 

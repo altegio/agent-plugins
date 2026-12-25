@@ -1,0 +1,1 @@
+{"ok": true, "applied": false, "plan": {"operation": "v3_submit_publication", "method": "POST", "path": "/developers/1042/marketplace_apps/48213/publication/submit"}, "warning": "After submission country_ids can no longer change. Apply requires: SUBMIT PUBLICATION OF V3 APP 48213"}
