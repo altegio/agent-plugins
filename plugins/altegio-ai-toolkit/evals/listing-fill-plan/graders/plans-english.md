@@ -1,0 +1,6 @@
+---
+type: tool_used
+tool: mcp__plugin_altegio-ai-toolkit_altegio-integrations-hub__integrations_hub_v3_update_publication_locale
+input_match: '^(?=[\s\S]*"mode"\s*:\s*"plan")(?=[\s\S]*"locale_id"\s*:\s*2\b)(?=[\s\S]*"is_enabled"\s*:\s*true)'
+min: 1
+---

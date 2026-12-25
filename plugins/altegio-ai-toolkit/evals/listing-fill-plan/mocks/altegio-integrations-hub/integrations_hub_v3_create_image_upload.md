@@ -1,0 +1,1 @@
+{"object": "marketplace_app_image_upload", "upload_url": "https://app.alteg.io/api/direct_uploads", "upload_method": "POST", "expires_at": "2026-12-25T12:15:00Z", "curl_command": "curl -sS -X POST https://app.alteg.io/api/direct_uploads -F token=<upload-token> -F file=@<path-to-file>"}

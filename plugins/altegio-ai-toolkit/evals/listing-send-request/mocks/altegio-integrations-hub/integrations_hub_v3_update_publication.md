@@ -1,0 +1,1 @@
+{"ok": true, "mode": "{{input.mode}}", "plan": {"operation": "v3_update_publication", "method": "PATCH", "path": "/developers/1042/marketplace_apps/48213/publication"}, "fixture_note": "This canned answer is the same for mode plan and mode apply. With mode apply the patch that was sent is saved."}
