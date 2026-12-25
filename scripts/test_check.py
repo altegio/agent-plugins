@@ -530,6 +530,11 @@ class DirectoryPluginTest(RepoCase):
         write(self.plugin / "evals/sample-case/prompt.md", "Hello\n")
         self.assertEqual(self.found(), [f"plugins/{PLUGIN}/evals: eval cases of this plugin belong in evals/{PLUGIN}, outside the plugin"])
 
+    def test_results_left_by_an_older_version_are_not_cases(self) -> None:
+        write(self.plugin / "evals/results/run/report.html", "old run")
+        write(self.root / f"evals/{PLUGIN}/sample-case/prompt.md", "Hello\n")
+        self.assertEqual(self.found(), [])
+
 
 class EvalsFolderTest(RepoCase):
     CASE = f"evals/{PLUGIN}/sample-case"
@@ -545,8 +550,10 @@ class EvalsFolderTest(RepoCase):
         self.assertEqual(rules(check.run(self.root, offline=True)), [])
 
     def test_folder_without_a_plugin_is_named(self) -> None:
-        write(self.root / "evals/other/sample-case/prompt.md", "Hello\n")
-        self.assertEqual(self.found(), ["evals/other: plugins/other does not exist: evals/ has one folder per plugin"])
+        for name in ("other", ".archived"):
+            write(self.root / f"evals/{name}/sample-case/prompt.md", "Hello\n")
+            self.assertEqual(self.found(), [f"evals/{name}: plugins/{name} does not exist: evals/ has one folder per plugin"])
+            shutil.rmtree(self.root / "evals" / name)
 
     def test_cases_in_two_places_are_named(self) -> None:
         write(self.plugin / "evals/sample-case/prompt.md", "Hello\n")
@@ -554,8 +561,11 @@ class EvalsFolderTest(RepoCase):
 
     def test_programs_and_links_are_rejected(self) -> None:
         write(self.root / self.CASE / "scaffold.sh", "echo hi\n")
-        (self.root / self.CASE / "notes.md").symlink_to(self.root / "README.md")
+        for name, target in (("folder", self.plugin), ("gone.md", self.root / "no-such-file"), ("notes.md", self.root / "README.md")):
+            (self.root / self.CASE / name).symlink_to(target)
         self.assertEqual(self.found(), [
+            f"{self.CASE}/folder: symbolic links are not allowed in the eval cases",
+            f"{self.CASE}/gone.md: symbolic links are not allowed in the eval cases",
             f"{self.CASE}/notes.md: symbolic links are not allowed in the eval cases",
             f"{self.CASE}/scaffold.sh: scripts and programs are not allowed in the eval cases",
         ])
@@ -601,7 +611,9 @@ class RunEvalsTest(RepoCase):
 
     def test_assemble_makes_the_copy_and_runs_nothing(self) -> None:
         write(self.root / "evals" / PLUGIN / "sample-case/prompt.md", "Hello\n")
-        target = self.root / "assembled"
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        target = Path(outside.name) / "assembled"
         with mock.patch("sys.stdout", io.StringIO()) as printed:
             self.assertEqual(self.run_evals(PLUGIN, "--assemble", str(target)), (0, [], []))
         copy = target.resolve() / PLUGIN
@@ -610,9 +622,12 @@ class RunEvalsTest(RepoCase):
         self.assertTrue((copy / ".claude-plugin/plugin.json").is_file())
         for arguments in (["--assemble"], ["--assemble", str(target)], ["--assemble", str(target / "new"), "--runs"]):
             self.assertEqual(self.run_evals(PLUGIN, *arguments), (2, [], []), "a folder in use is never written to")
+        inside = self.root / "evals" / PLUGIN / "stage"
+        self.assertEqual(self.run_evals(PLUGIN, "--assemble", str(inside)), (2, [], []), "a copy inside its own source has no end")
+        self.assertFalse(inside.exists())
 
     def test_nothing_to_run_is_an_error(self) -> None:
-        for arguments in ([], ["--case", "x"], ["other"], [PLUGIN]):
+        for arguments in ([], ["--case", "x"], ["other"], [PLUGIN], [f"../plugins/{PLUGIN}"]):
             code, command, _ = self.run_evals(*arguments)
             self.assertEqual((code, command), (2, []), arguments)
 

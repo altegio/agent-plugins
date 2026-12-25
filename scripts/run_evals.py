@@ -9,8 +9,8 @@ directory ships without them. So this script copies the plugin and its cases to 
 runs the command there with the options as given, and leaves the results in evals/<plugin>/results/.
 A plugin that still has its own evals folder runs from the same copy. The exit code is the command's.
 
-With `--assemble` it only makes that copy, in <new folder>/<plugin>, and runs nothing: give the copy to
-another runner that reads the cases from the plugin's folder.
+With `--assemble` it only makes that copy, in <new folder>/<plugin> outside this repository, and runs
+nothing: give the copy to another runner that reads the cases from the plugin's folder.
 """
 from __future__ import annotations
 
@@ -45,7 +45,8 @@ def main(argv: list[str], root: Path = ROOT) -> int:
         print(__doc__, file=sys.stderr)
         return 2
     plugin, options = argv[0], argv[1:]
-    if not (root / "plugins" / plugin / ".claude-plugin" / "plugin.json").is_file():
+    # A name, not a path: "../plugins/x" would lead the copy out of the temporary folder.
+    if plugin not in {manifest.parts[-3] for manifest in (root / "plugins").glob("*/.claude-plugin/plugin.json")}:
         print(f"plugins/{plugin} is not a plugin of this repository", file=sys.stderr)
         return 2
     cases = cases_folder(root, plugin)
@@ -53,10 +54,11 @@ def main(argv: list[str], root: Path = ROOT) -> int:
         print(f"no eval cases found: evals/{plugin} does not exist", file=sys.stderr)
         return 2
     if options[:1] == ["--assemble"]:
-        if len(options) != 2 or Path(options[1]).exists():
-            print("--assemble takes one folder that does not exist yet", file=sys.stderr)
+        target = Path(options[1]).resolve() if len(options) == 2 else root
+        if target.exists() or target.is_relative_to(root.resolve()):
+            print("--assemble takes one folder that does not exist yet, outside this repository", file=sys.stderr)
             return 2
-        print(assemble(root, plugin, cases, Path(options[1]).resolve()))
+        print(assemble(root, plugin, cases, target))
         return 0
     if not any(option.split("=", 1)[0] == "--output-dir" for option in options):
         options += ["--output-dir", str(cases / "results" / datetime.now().strftime("%Y-%m-%dT%H-%M-%S-%f"))]

@@ -357,8 +357,8 @@ def local_run_output(parts: tuple[str, ...]) -> bool:
     return any(pair == (EVALS_DIR, "results") for pair in zip(parts, parts[1:]))
 
 
-def repo_files(root: Path) -> Iterable[Path]:
-    """Files git tracks or would add; in a folder without git, every file."""
+def repo_paths(root: Path) -> Iterable[Path]:
+    """Files and symbolic links git tracks or would add; in a folder without git, all of them."""
     listed = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     if listed is not None and listed.returncode == 0:
         paths = [root / name for name in listed.stdout.split("\0") if name]
@@ -369,8 +369,12 @@ def repo_files(root: Path) -> Iterable[Path]:
             if not SKIPPED_DIRS.intersection(parts) and not local_run_output(parts):
                 paths.append(path)
     for path in sorted(paths):
-        if path.is_file():
+        if path.is_file() or path.is_symlink():
             yield path
+
+
+def repo_files(root: Path) -> Iterable[Path]:
+    return (path for path in repo_paths(root) if path.is_file())
 
 
 def check_secrets(root: Path) -> list[Problem]:
@@ -541,21 +545,17 @@ def check_composition(root: Path) -> list[Problem]:
 
 def check_evals(root: Path) -> list[Problem]:
     """Eval cases outside the plugin: evals/<plugin>, for a plugin of this catalog, without programs or links."""
-    base = root / EVALS_DIR
-    if not base.is_dir():
-        return []
     problems: list[Problem] = []
     plugins = {plugin.name for plugin in plugin_dirs(root)}
-    for suite in sorted(base.iterdir()):
-        if suite.name.startswith("."):
-            continue
-        if suite.name not in plugins:
-            problems.append(Problem(rel(root, suite), f"plugins/{suite.name} does not exist: evals/ has one folder per plugin"))
-        elif (root / "plugins" / suite.name / EVALS_DIR).exists():
-            problems.append(Problem(rel(root, suite), f"plugins/{suite.name}/{EVALS_DIR} exists too: keep the cases of a plugin in one place"))
-    for path in repo_files(root):
-        if path.relative_to(root).parts[0] != EVALS_DIR:
-            continue
+    paths = list(repo_paths(root))
+    cases = [path for path in paths if path.relative_to(root).parts[0] == EVALS_DIR]
+    for name in sorted({path.relative_to(root).parts[1] for path in cases}):
+        inside = root / "plugins" / name / EVALS_DIR
+        if name not in plugins:
+            problems.append(Problem(f"{EVALS_DIR}/{name}", f"plugins/{name} does not exist: evals/ has one folder per plugin"))
+        elif any(path.is_relative_to(inside) for path in paths):
+            problems.append(Problem(f"{EVALS_DIR}/{name}", f"plugins/{name}/{EVALS_DIR} exists too: keep the cases of a plugin in one place"))
+    for path in cases:
         if path.is_symlink():
             problems.append(Problem(rel(root, path), "symbolic links are not allowed in the eval cases"))
         elif is_program(path):
@@ -578,7 +578,7 @@ def check_directory_plugins(root: Path) -> list[Problem]:
             problems.append(Problem(rel(root, plugin), f"{len(files)} files; the plugin directory takes at most {DIRECTORY_MAX_FILES}"))
         if size > DIRECTORY_MAX_BYTES:
             problems.append(Problem(rel(root, plugin), f"{size} bytes without images; the plugin directory takes at most {DIRECTORY_MAX_BYTES}"))
-        if (plugin / EVALS_DIR).exists():
+        if any(path.is_relative_to(plugin / EVALS_DIR) for path in files):
             problems.append(Problem(rel(root, plugin / EVALS_DIR), f"eval cases of this plugin belong in {EVALS_DIR}/{plugin.name}, outside the plugin"))
     return problems
 
