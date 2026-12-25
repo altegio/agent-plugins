@@ -622,9 +622,12 @@ class RunEvalsTest(RepoCase):
         self.assertTrue((copy / ".claude-plugin/plugin.json").is_file())
         for arguments in (["--assemble"], ["--assemble", str(target)], ["--assemble", str(target / "new"), "--runs"]):
             self.assertEqual(self.run_evals(PLUGIN, *arguments), (2, [], []), "a folder in use is never written to")
-        inside = self.root / "evals" / PLUGIN / "stage"
-        self.assertEqual(self.run_evals(PLUGIN, "--assemble", str(inside)), (2, [], []), "a copy inside its own source has no end")
-        self.assertFalse(inside.exists())
+        # The second path is the same folder where letter case does not count, as on a Mac.
+        for source in (self.root / "evals" / PLUGIN, self.root.parent / self.root.name.swapcase() / "evals" / PLUGIN):
+            if source.exists():
+                inside = source / "stage"
+                self.assertEqual(self.run_evals(PLUGIN, "--assemble", str(inside)), (2, [], []), "a copy inside its own source has no end")
+                self.assertFalse(inside.exists())
 
     def test_nothing_to_run_is_an_error(self) -> None:
         (self.root / "evals").mkdir()

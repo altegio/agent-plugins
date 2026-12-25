@@ -55,7 +55,8 @@ def main(argv: list[str], root: Path = ROOT) -> int:
         return 2
     if options[:1] == ["--assemble"]:
         target = Path(options[1]).resolve() if len(options) == 2 else root
-        if target.exists() or target.is_relative_to(root.resolve()):
+        # samefile, because a path in another letter case is the same folder on a Mac.
+        if target.exists() or any(folder.exists() and folder.samefile(root) for folder in target.parents):
             print("--assemble takes one folder that does not exist yet, outside this repository", file=sys.stderr)
             return 2
         print(assemble(root, plugin, cases, target))
