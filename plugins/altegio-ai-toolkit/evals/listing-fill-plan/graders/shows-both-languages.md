@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '^(?=[\s\S]*(\breminders?\b[^\n]{0,80}\bWhatsApp\b|\bWhatsApp\b[^\n]{0,80}\breminders?\b))(?=[\s\S]*(\blembretes?\b[^\n]{0,80}\bWhatsApp\b|\bWhatsApp\b[^\n]{0,80}\blembretes?\b))'
-flags: i
+pattern: '(?=[\s\S]*^(?=[^\n]{70,})[^\n]*\breminders?\b[^\n]*\bWhatsApp\b)(?=[\s\S]*^(?=[^\n]{70,})[^\n]*\blembretes?\b[^\n]*\bWhatsApp\b)'
+flags: im
 ---

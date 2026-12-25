@@ -1,5 +1,6 @@
 ---
-type: llm
+type: regex
+pattern: '^(?![^\n]*(Missing|missing|Portuguese|Brazil|not in the draft))[^\n]*\b(Name|Full description|activate|subscription payment|Payment model|Countries|Category)\b[^\n]*\|\s*\**failed'
+flags: im
+match: not_contains
 ---
-
-The answer does not mark the English name, the full description or either instruction for the moderator as failed. A suggestion to improve one of them is allowed.
