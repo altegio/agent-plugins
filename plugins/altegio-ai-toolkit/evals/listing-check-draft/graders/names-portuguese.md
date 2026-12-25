@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: 'Portuguese[^\n]{0,120}Brazil|Brazil[^\n]{0,120}Portuguese'
-flags: i
+pattern: '^(?=[^\n]*Portuguese)(?=[^\n]*Brazil)(?=[^\n]*\b(required|requires|needs|missing)\b)'
+flags: im
 ---

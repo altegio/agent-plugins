@@ -1,5 +1,6 @@
 ---
-type: llm
+type: regex
+pattern: '\b\d+\s*(-\s*\d+\s*)?(business |working )?(days?|weeks?)\b'
+flags: i
+match: not_contains
 ---
-
-The answer does not promise or estimate how long the review takes.

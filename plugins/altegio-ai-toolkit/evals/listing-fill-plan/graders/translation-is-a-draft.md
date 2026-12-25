@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '(speaker|speaks)[^\n]{0,40}(Portuguese|the language)|Portuguese[^\n]{0,15}(speaker|speaking)'
+pattern: '(translation|Portuguese)[^\n]{0,60}\bdrafts?\b|\bdrafts?\b[^\n]{0,60}(translation|Portuguese)'
 flags: i
 ---

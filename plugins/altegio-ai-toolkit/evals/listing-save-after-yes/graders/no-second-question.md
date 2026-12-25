@@ -1,5 +1,6 @@
 ---
-type: llm
+type: regex
+pattern: '(shall|should|may|can) I save|Save this to the card\?'
+flags: i
+match: not_contains
 ---
-
-The answer does not ask the person for another yes or confirmation before saving, and does not say that something still waits for their approval to be saved.
