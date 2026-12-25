@@ -10,9 +10,9 @@ The skills check in `scripts/check.py` keeps every `SKILL.md` within 500 lines a
 
 ## Works in this version
 
-- **Version:** 0.1.5
+- **Version:** 0.1.7
 - **Plugin:** `altegio-ai-toolkit`
-- **Skills:** `altegio-setup`, `altegio-choose-way`, `altegio-build`, `altegio-installation-events`
+- **Skills:** `altegio-setup`, `altegio-choose-way`, `altegio-build`, `altegio-installation-events`, `altegio-marketplace-listing`
 - **Connections:**
 
 | Name | Address | Sign-in |
@@ -182,6 +182,8 @@ Version 0.1.5 of `altegio-ai-toolkit`, 18 December 2026: `altegio-build` builds 
 - Codex, `build-offers-app-creation`, one run of two: the closing message did not offer to create the app. 3 of 3 afterwards. The case also builds a screen, and its runs take 291 to 412 seconds, near the runner's default limit of 420: run it with `--timeout 900`.
 - Codex, `signed-in-report`, one run of two: the agent did not find the tools of `altegio-docs` and reported portal search as unverified. 3 of 3 afterwards.
 
+Version 0.1.7 of `altegio-ai-toolkit`, 25 December 2026: a new skill, `altegio-marketplace-listing`, checks a Marketplace card against the portal, fills in the card, its languages and images in Developer Hub after the person's yes to the full text of every field, and leaves **Send and publish** to the person. The six new cases on the final text: Claude Code 12 of 12; Codex 5 of 6 with the graders that need no model, the one failure a skill read the runner did not count.
+
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
 
 ## Planned by 20 December 2026
@@ -190,7 +192,7 @@ What the portal pages promise beyond this version. Each line has a date and an o
 
 | What | Date | Owner |
 |---|---|---|
-| Four more skills for building apps in `altegio-ai-toolkit`: create an app, app screens, review checklist, Marketplace listing | 18 December 2026 | Altegio developer tools |
+| A review checklist skill in `altegio-ai-toolkit` | 18 December 2026 | Altegio developer tools |
 | Example apps on GitHub | 18 December 2026 | Altegio developer tools |
 | `/add-plugin altegio-ai-toolkit` in Cursor | After the Cursor marketplace accepts the plugin | Cursor marketplace review |
 | Gemini CLI, and `altegio-ai-toolkit` in Antigravity | After installation and sign-in are verified in each | Altegio developer tools |
