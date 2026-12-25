@@ -1,6 +1,6 @@
 {
   "name": "altegio-ai-toolkit",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Altegio AI Toolkit for coding agents. Connects Developer Hub, your business data and portal search, and adds skills for setting up and building apps.",
   "author": {
     "name": "Altegio"
@@ -16,7 +16,7 @@
     "booking"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.codex-mcp.json",
   "interface": {
     "displayName": "Altegio AI Toolkit",
     "shortDescription": "Developer Hub, business data and portal search",

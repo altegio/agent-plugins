@@ -58,7 +58,7 @@ A program of way C or D works through an app in Developer Hub. Before you list t
 - `references/short-path.md`: the short path and the run after the person says "run". Read it when the path is short.
 - `references/app.md`: the app of ways C and D in Developer Hub. Read it on way C or D before you list the person's own steps or create the app.
 - `references/screen-place.md`: the place of a screen inside Altegio in Developer Hub. Read it when the program has a screen, before you list the person's own steps or save the place.
-- `templates/spec.md`, `templates/plan.md`, `templates/AGENTS.md` and `templates/test-cases.md`: the files of the project. Read each when a step of your path creates a file from it.
+- `templates/spec.md`, `templates/plan.md`, `templates/project-rules.md` (it becomes `AGENTS.md` of the project) and `templates/test-cases.md`: the files of the project. Read each when a step of your path creates a file from it.
 
 ## Calls to Altegio and settings
 

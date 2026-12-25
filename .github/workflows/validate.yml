@@ -76,16 +76,17 @@ jobs:
           fi
           suites=0
           for plugin in plugins/*/; do
-            if [ -d "${plugin}evals" ]; then
+            name="$(basename "$plugin")"
+            if [ -d "evals/${name}" ] || [ -d "${plugin}evals" ]; then
               suites=$((suites + 1))
-              claude plugin eval "$plugin" --trust-plugin --ablation none --no-publish \
+              python3 scripts/run_evals.py "$name" --trust-plugin --ablation none --no-publish \
                 --model "$EVAL_MODEL" --judge-model "$EVAL_JUDGE_MODEL" --concurrency 4 \
-                --threshold 1.0 --max-cost-usd 10 --json "eval-$(basename "$plugin").json" \
+                --threshold 1.0 --max-cost-usd 10 --json "eval-${name}.json" \
                 --allow-tools Write
             fi
           done
           if [ "$suites" -eq 0 ]; then
-            echo "::error::No eval suites found under plugins/*/evals"
+            echo "::error::No eval suites found under evals/ or plugins/*/evals"
             exit 1
           fi
       - name: Summarize the eval results

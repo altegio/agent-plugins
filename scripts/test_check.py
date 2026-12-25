@@ -19,12 +19,14 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check  # noqa: E402
+import run_evals  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 PLUGIN = "sample-plugin"
 SKILL = "sample-skill"
 CLAUDE_CATALOG, CODEX_CATALOG, CURSOR_CATALOG = check.CATALOGS
 MCP = f"plugins/{PLUGIN}/.mcp.json"
+CODEX_MCP = f"plugins/{PLUGIN}/.codex-mcp.json"
 SKILL_FILE = f"plugins/{PLUGIN}/skills/{SKILL}/SKILL.md"
 MARKER = {check.MARKER_HEADER: PLUGIN}
 MARKED = {"headers": MARKER, "http_headers": MARKER}
@@ -216,8 +218,13 @@ class SecretTest(RepoCase):
         bait = "ag_" + "key_" + "a1B2" * 4
         write(self.plugin / "evals/results/run/report.html", bait)
         write(self.plugin / "evals/sample-case/results/history.jsonl", bait)
+        write(self.root / f"evals/{PLUGIN}/results/run/report.html", bait)
+        write(self.root / f"evals/{PLUGIN}/sample-case/results/history.jsonl", bait)
         found = rules(check.check_secrets(self.root))
-        self.assertEqual(found, [f"plugins/{PLUGIN}/evals/sample-case/results/history.jsonl: secret pattern found: Altegio API key"])
+        self.assertEqual(found, [
+            f"evals/{PLUGIN}/sample-case/results/history.jsonl: secret pattern found: Altegio API key",
+            f"plugins/{PLUGIN}/evals/sample-case/results/history.jsonl: secret pattern found: Altegio API key",
+        ])
 
     def test_secret_is_found_in_a_file_of_any_type(self) -> None:
         bait = "ag_" + "cs_" + "A1b2C3d4" * 4
@@ -269,7 +276,7 @@ class CompositionTest(RepoCase):
             write(self.plugin / name, "{}")
             found = rules(check.check_composition(self.root))
             self.assertIn(
-                f"plugins/{PLUGIN}/{name}: unexpected settings file: a plugin is configured only by its manifests, .mcp.json and mcp_config.json",
+                f"plugins/{PLUGIN}/{name}: unexpected settings file: a plugin is configured only by its manifests, .mcp.json, .codex-mcp.json and mcp_config.json",
                 found,
             )
             (self.plugin / name).unlink()
@@ -411,6 +418,222 @@ class CompositionTest(RepoCase):
         (self.plugin / "notes.md").symlink_to(self.root / "README.md")
         found = rules(check.check_composition(self.root))
         self.assertEqual(found, [f"plugins/{PLUGIN}/notes.md: symbolic links are not allowed in a plugin"])
+
+
+class CodexConnectionsTest(RepoCase):
+    """A plugin with .codex-mcp.json: Codex reads that file, the other agents .mcp.json."""
+
+    HUB = "https://mcp.alteg.io/integrations-hub"
+    DOCS = {"type": "http", "url": "https://developer.alteg.io/mcp"}
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.set_servers({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB, "headers": MARKER}})
+        self.set_codex({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB, "http_headers": MARKER}})
+        self.edit_json(f"plugins/{PLUGIN}/.codex-plugin/plugin.json", lambda data: data.update(mcpServers="./.codex-mcp.json"))
+
+    def set_codex(self, servers: object) -> None:
+        write(self.root / CODEX_MCP, json.dumps({"mcpServers": servers}))
+
+    def found(self) -> list[str]:
+        return rules(check.check_composition(self.root))
+
+    def test_one_marker_setting_in_each_file_passes(self) -> None:
+        self.assertEqual(self.found(), [])
+
+    def test_the_setting_of_the_other_file_is_rejected(self) -> None:
+        self.set_servers({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB, **MARKED}})
+        self.assertEqual(self.found(), [f"{MCP}: server 'hub' has the setting 'http_headers'; only type, url and the plugin marker are allowed"])
+        self.set_servers({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB, "headers": MARKER}})
+        self.set_codex({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB, **MARKED}})
+        self.assertEqual(self.found(), [f"{CODEX_MCP}: server 'hub' has the setting 'headers'; only type, url and the plugin marker are allowed"])
+
+    def test_missing_marker_is_named_in_each_file(self) -> None:
+        self.set_servers({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB}})
+        self.set_codex({"docs": self.DOCS, "hub": {"type": "http", "url": self.HUB}})
+        found = self.found()
+        self.assertEqual(len(found), 2, found)
+        self.assertIn(f"{MCP}: server 'hub': headers must be exactly", found[0])
+        self.assertIn(f"{CODEX_MCP}: server 'hub': http_headers must be exactly", found[1])
+
+    def test_codex_manifest_must_point_to_its_own_file(self) -> None:
+        for change in (lambda data: data.update(mcpServers="./.mcp.json"), lambda data: data.pop("mcpServers")):
+            self.edit_json(f"plugins/{PLUGIN}/.codex-plugin/plugin.json", lambda data: data.update(mcpServers="./.codex-mcp.json"))
+            self.edit_json(f"plugins/{PLUGIN}/.codex-plugin/plugin.json", change)
+            self.assertEqual(self.found(), [f"plugins/{PLUGIN}/.codex-plugin/plugin.json: mcpServers must point to ./.codex-mcp.json"])
+
+    def test_other_manifests_must_not_point_to_the_file_of_codex(self) -> None:
+        self.edit_json(f"plugins/{PLUGIN}/.cursor-plugin/plugin.json", lambda data: data.update(mcpServers="./.codex-mcp.json"))
+        self.assertEqual(self.found(), [f"plugins/{PLUGIN}/.cursor-plugin/plugin.json: mcpServers must point to ./.mcp.json"])
+
+    def test_connections_that_differ_are_named(self) -> None:
+        hub = {"type": "http", "url": self.HUB, "http_headers": MARKER}
+        for servers in ({"hub": hub}, {"docs": self.DOCS, "hub": {**hub, "url": "https://mcp.alteg.io/pro"}}, {"docs": self.DOCS, "other": hub}):
+            self.set_codex(servers)
+            self.assertEqual(self.found(), [f"{CODEX_MCP}: must have the connections of .mcp.json: the same names and addresses"])
+
+
+class DirectoryPluginTest(RepoCase):
+    """A plugin submitted to Anthropic's plugin directory."""
+
+    HUB = "https://mcp.alteg.io/integrations-hub"
+
+    def setUp(self) -> None:
+        super().setUp()
+        patch = mock.patch.object(check, "DIRECTORY_PLUGINS", {PLUGIN})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.set_servers({"hub": {"type": "http", "url": self.HUB, "headers": MARKER}})
+        write(self.root / CODEX_MCP, json.dumps({"mcpServers": {"hub": {"type": "http", "url": self.HUB, "http_headers": MARKER}}}))
+        self.edit_json(f"plugins/{PLUGIN}/.codex-plugin/plugin.json", lambda data: data.update(mcpServers="./.codex-mcp.json"))
+
+    def found(self) -> list[str]:
+        return rules(check.run(self.root, offline=True))
+
+    def test_plugin_within_the_limits_passes(self) -> None:
+        self.assertEqual(self.found(), [])
+
+    def test_file_named_agents_md_is_rejected_in_any_case(self) -> None:
+        for name in ("AGENTS.md", "agents.md"):
+            path = self.plugin / "skills" / SKILL / "templates" / name
+            write(path, "# Rules\n")
+            self.assertEqual(self.found(), [
+                f"plugins/{PLUGIN}/skills/{SKILL}/templates/{name}: the plugin directory takes no file named {name}: give it another name",
+            ])
+            path.unlink()
+
+    def test_file_of_codex_is_required(self) -> None:
+        (self.root / CODEX_MCP).unlink()
+        self.set_servers({"hub": {"type": "http", "url": self.HUB, **MARKED}})
+        self.edit_json(f"plugins/{PLUGIN}/.codex-plugin/plugin.json", lambda data: data.pop("mcpServers"))
+        self.assertEqual(self.found(), [
+            f"{MCP}: server 'hub' has the setting 'http_headers'; only type, url and the plugin marker are allowed",
+            f"{CODEX_MCP}: is missing: Codex reads the plugin marker from http_headers, which .mcp.json of this plugin must not have",
+        ])
+
+    def test_number_of_files_is_limited(self) -> None:
+        files = sum(path.is_file() for path in self.plugin.rglob("*"))
+        with mock.patch.object(check, "DIRECTORY_MAX_FILES", files):
+            self.assertEqual(self.found(), [])
+            write(self.plugin / "notes.md", "One more.\n")
+            self.assertEqual(self.found(), [f"plugins/{PLUGIN}: {files + 1} files; the plugin directory takes at most {files}"])
+
+    def test_size_is_limited_and_images_do_not_count(self) -> None:
+        size = sum(path.stat().st_size for path in self.plugin.rglob("*") if path.is_file())
+        with mock.patch.object(check, "DIRECTORY_MAX_BYTES", size):
+            (self.plugin / "icon.png").write_bytes(b"x" * 1000)
+            self.assertEqual(self.found(), [])
+            write(self.plugin / "notes.md", "x")
+            self.assertEqual(self.found(), [f"plugins/{PLUGIN}: {size + 1} bytes without images; the plugin directory takes at most {size}"])
+
+    def test_eval_cases_inside_the_plugin_are_rejected(self) -> None:
+        write(self.plugin / "evals/sample-case/prompt.md", "Hello\n")
+        self.assertEqual(self.found(), [f"plugins/{PLUGIN}/evals: eval cases of this plugin belong in evals/{PLUGIN}, outside the plugin"])
+
+    def test_results_left_by_an_older_version_are_not_cases(self) -> None:
+        write(self.plugin / "evals/results/run/report.html", "old run")
+        write(self.root / f"evals/{PLUGIN}/sample-case/prompt.md", "Hello\n")
+        self.assertEqual(self.found(), [])
+
+
+class EvalsFolderTest(RepoCase):
+    CASE = f"evals/{PLUGIN}/sample-case"
+
+    def setUp(self) -> None:
+        super().setUp()
+        write(self.root / self.CASE / "prompt.md", "Hello\n")
+
+    def found(self) -> list[str]:
+        return rules(check.check_evals(self.root))
+
+    def test_cases_of_a_plugin_pass(self) -> None:
+        self.assertEqual(rules(check.run(self.root, offline=True)), [])
+
+    def test_folder_without_a_plugin_is_named(self) -> None:
+        for name in ("other", ".archived"):
+            write(self.root / f"evals/{name}/sample-case/prompt.md", "Hello\n")
+            self.assertEqual(self.found(), [f"evals/{name}: plugins/{name} does not exist: evals/ has one folder per plugin"])
+            shutil.rmtree(self.root / "evals" / name)
+
+    def test_cases_in_two_places_are_named(self) -> None:
+        write(self.plugin / "evals/sample-case/prompt.md", "Hello\n")
+        self.assertEqual(self.found(), [f"evals/{PLUGIN}: plugins/{PLUGIN}/evals exists too: keep the cases of a plugin in one place"])
+
+    def test_programs_and_links_are_rejected(self) -> None:
+        write(self.root / self.CASE / "scaffold.sh", "echo hi\n")
+        for name, target in (("folder", self.plugin), ("gone.md", self.root / "no-such-file"), ("notes.md", self.root / "README.md")):
+            (self.root / self.CASE / name).symlink_to(target)
+        self.assertEqual(self.found(), [
+            f"{self.CASE}/folder: symbolic links are not allowed in the eval cases",
+            f"{self.CASE}/gone.md: symbolic links are not allowed in the eval cases",
+            f"{self.CASE}/notes.md: symbolic links are not allowed in the eval cases",
+            f"{self.CASE}/scaffold.sh: scripts and programs are not allowed in the eval cases",
+        ])
+
+
+class RunEvalsTest(RepoCase):
+    """scripts/run_evals.py: the plugin and its cases reach `claude plugin eval` together."""
+
+    def run_evals(self, *arguments: str) -> tuple[int, list[str], list[str]]:
+        """The exit code, the command and the files of the copy the command was given."""
+        seen: dict[str, list[str]] = {"command": [], "files": []}
+
+        def record(command: list[str], check: bool) -> subprocess.CompletedProcess:
+            copy = Path(command[3])
+            seen["command"] = command
+            seen["files"] = sorted(path.relative_to(copy).as_posix() for path in copy.rglob("*") if path.is_file())
+            return subprocess.CompletedProcess(command, 1)
+
+        with mock.patch.object(run_evals.subprocess, "run", record), mock.patch("sys.stderr", io.StringIO()):
+            code = run_evals.main(list(arguments), root=self.root)
+        return code, seen["command"], seen["files"]
+
+    def test_cases_outside_and_inside_the_plugin(self) -> None:
+        for folder in (self.root / "evals" / PLUGIN, self.plugin / "evals"):
+            write(folder / "sample-case/prompt.md", "Hello\n")
+            write(folder / "results/run/report.html", "old run")
+            code, command, files = self.run_evals(PLUGIN, "--case", "sample-*")
+            self.assertEqual(code, 1, "the exit code of the command is passed on")
+            self.assertEqual(command[:3], ["claude", "plugin", "eval"])
+            self.assertEqual(command[4:6], ["--case", "sample-*"])
+            self.assertEqual(command[6], "--output-dir")
+            self.assertEqual(Path(command[7]).parent, folder / "results")
+            self.assertIn("evals/sample-case/prompt.md", files)
+            self.assertIn(".claude-plugin/plugin.json", files)
+            self.assertNotIn("evals/results/run/report.html", files)
+            self.assertFalse(Path(command[3]).exists(), "the copy is removed after the run")
+            shutil.rmtree(folder)
+
+    def test_an_output_folder_of_the_caller_is_kept(self) -> None:
+        write(self.root / "evals" / PLUGIN / "sample-case/prompt.md", "Hello\n")
+        for option in (["--output-dir", "here"], ["--output-dir=here"]):
+            self.assertEqual(self.run_evals(PLUGIN, *option)[1][4:], option)
+
+    def test_assemble_makes_the_copy_and_runs_nothing(self) -> None:
+        write(self.root / "evals" / PLUGIN / "sample-case/prompt.md", "Hello\n")
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        target = Path(outside.name) / "assembled"
+        with mock.patch("sys.stdout", io.StringIO()) as printed:
+            self.assertEqual(self.run_evals(PLUGIN, "--assemble", str(target)), (0, [], []))
+        copy = target.resolve() / PLUGIN
+        self.assertEqual(printed.getvalue(), f"{copy}\n")
+        self.assertTrue((copy / "evals/sample-case/prompt.md").is_file())
+        self.assertTrue((copy / ".claude-plugin/plugin.json").is_file())
+        for arguments in (["--assemble"], ["--assemble", str(target)], ["--assemble", str(target / "new"), "--runs"]):
+            self.assertEqual(self.run_evals(PLUGIN, *arguments), (2, [], []), "a folder in use is never written to")
+        # The second path is the same folder where letter case does not count, as on a Mac.
+        for source in (self.root / "evals" / PLUGIN, self.root.parent / self.root.name.swapcase() / "evals" / PLUGIN):
+            if source.exists():
+                inside = source / "stage"
+                self.assertEqual(self.run_evals(PLUGIN, "--assemble", str(inside)), (2, [], []), "a copy inside its own source has no end")
+                self.assertFalse(inside.exists())
+
+    def test_nothing_to_run_is_an_error(self) -> None:
+        (self.root / "evals").mkdir()
+        for arguments in ([], ["--case", "x"], ["other"], [PLUGIN], [f"../plugins/{PLUGIN}"]):
+            code, command, _ = self.run_evals(*arguments)
+            self.assertEqual((code, command), (2, []), arguments)
 
 
 class SkillTest(RepoCase):
@@ -1022,12 +1245,19 @@ class RepositoryTest(unittest.TestCase):
 
     def test_toolkit_has_exactly_its_three_connections(self) -> None:
         servers = json.loads((self.TOOLKIT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
-        marked = self.marked("altegio-ai-toolkit")
-        self.assertEqual(servers, {
-            "altegio-docs": {"type": "http", "url": "https://developer.alteg.io/mcp"},
-            "altegio-integrations-hub": {"type": "http", "url": "https://mcp.alteg.io/integrations-hub", **marked},
-            "altegio-pro": {"type": "http", "url": "https://mcp.alteg.io/pro", **marked},
-        })
+        codex = json.loads((self.TOOLKIT / ".codex-mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        for found, key in ((servers, "headers"), (codex, "http_headers")):
+            marked = {key: self.marked("altegio-ai-toolkit")[key]}
+            self.assertEqual(found, {
+                "altegio-docs": {"type": "http", "url": "https://developer.alteg.io/mcp"},
+                "altegio-integrations-hub": {"type": "http", "url": "https://mcp.alteg.io/integrations-hub", **marked},
+                "altegio-pro": {"type": "http", "url": "https://mcp.alteg.io/pro", **marked},
+            }, key)
+
+    def test_toolkit_is_ready_for_the_plugin_directory(self) -> None:
+        self.assertIn(self.TOOLKIT.name, check.DIRECTORY_PLUGINS)
+        self.assertEqual(rules(check.check_directory_plugins(REPO)), [])
+        self.assertTrue(run_evals.cases_folder(REPO, self.TOOLKIT.name).is_relative_to(REPO / "evals"))
 
     def test_data_plugins_have_their_connections_and_skills(self) -> None:
         expected = {
@@ -1089,10 +1319,10 @@ class RepositoryTest(unittest.TestCase):
             self.assertIn(f"| `{name}` | `{config['url']}` |", text)
 
     def test_placeholder_graders_know_every_placeholder_of_the_template(self) -> None:
-        template = (self.TOOLKIT / "skills" / "altegio-build" / "templates" / "AGENTS.md").read_text(encoding="utf-8")
+        template = (self.TOOLKIT / "skills" / "altegio-build" / "templates" / "project-rules.md").read_text(encoding="utf-8")
         placeholders = re.findall(r'<[A-Za-z"][^>\n]*>', template)
         self.assertTrue(placeholders)
-        graders = sorted((self.TOOLKIT / "evals").glob("*/graders/no-placeholder-left.md"))
+        graders = sorted((REPO / "evals" / self.TOOLKIT.name).glob("*/graders/no-placeholder-left.md"))
         self.assertTrue(graders)
         for grader in graders:
             found = re.search(r"^pattern: '(.*)'$", grader.read_text(encoding="utf-8"), re.M)
