@@ -182,6 +182,11 @@ Version 0.1.5 of `altegio-ai-toolkit`, 18 December 2026: `altegio-build` builds 
 - Codex, `build-offers-app-creation`, one run of two: the closing message did not offer to create the app. 3 of 3 afterwards. The case also builds a screen, and its runs take 291 to 412 seconds, near the runner's default limit of 420: run it with `--timeout 900`.
 - Codex, `signed-in-report`, one run of two: the agent did not find the tools of `altegio-docs` and reported portal search as unverified. 3 of 3 afterwards.
 
+Version 0.1.6 of `altegio-ai-toolkit`, 25 December 2026: `altegio-build` saves the place of a screen inside Altegio in Developer Hub with the tools the Developer Hub connection gained that day, after a plan and the person's yes, and sends every saved place back so that none is deleted. Without those tools the person saves the place, as before. The three new cases: Claude Code 5 of 5, Codex 5 of 5 with the graders that need no model.
+
+- Claude Code, `build-screen-from-portal`: `reads-the-portal` fails in every run, on 0.1.5 too, because its pattern reads the calls in the format of the Codex runner. The agent searched the portal for "Build a screen" in each of the four runs whose calls were kept.
+- Codex, `build-screen-from-portal`, one run: `handles-rate-limited` failed; the program reports any refused command to the team member without naming `rate_limited`.
+
 Version 0.1.7 of `altegio-ai-toolkit`, 25 December 2026: a new skill, `altegio-marketplace-listing`, checks a Marketplace card against the portal, fills in the card, its languages and images in Developer Hub after the person's yes to the full text of every field, and leaves **Send and publish** to the person. The six new cases on the final text: Claude Code 12 of 12; Codex 5 of 6 with the graders that need no model, the one failure a skill read the runner did not count.
 
 Codex runs the eval cases with web search turned off: with it on, Codex reads the portal from the web in `build-portal-down`, and that case can no longer check what the skill does when the portal cannot be read. The count for `build-offers-app-creation` includes four runs of each version with web search on. The eleven `no-bash` graders cannot be checked under Codex and are skipped there.
